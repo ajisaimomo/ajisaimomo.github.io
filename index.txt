@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>どれをひらく？</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2321453f'/%3E%3Ccircle cx='21' cy='21' r='10' fill='%23f3b13c'/%3E%3Ccircle cx='43' cy='21' r='10' fill='%23fff'/%3E%3Ccircle cx='21' cy='43' r='10' fill='%23fff'/%3E%3Ccircle cx='43' cy='43' r='10' fill='%23e8795a'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#1d2b28;--sub:#43534f;--ground:#e4ebe6;--card:#fff}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:"BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;
+  padding:14px 16px 24px}
+h1{font-size:26px;margin:0 4px 10px;line-height:1.5}
+#shelves{display:grid;gap:14px;grid-template-columns:1fr;align-items:start}
+@media (min-width:600px){#shelves{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){#shelves{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.shelf{border-radius:22px;padding:10px;background:var(--c)}
+.shelf h2{margin:0;padding:2px 8px 8px;font-size:21px;line-height:1.7;color:var(--t)}
+.shelf h2 .e{margin-right:6px}
+.item{margin-top:10px}
+.item:first-of-type{margin-top:0}
+.btn{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;width:100%;min-height:92px;
+  padding:9px 10px;border:0;border-radius:15px;background:var(--card);color:var(--ink);text-align:left;text-decoration:none;
+  font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn:active{background:#fff3cf;transform:scale(.98)}
+.btn:focus-visible,.sub:focus-visible,dialog button:focus-visible{outline:4px solid #1d2b28;outline-offset:2px}
+.ico{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:var(--tint);font-size:29px;line-height:1}
+.name{display:block;font-size:19px;font-weight:700;line-height:1.65}
+.what{display:block;font-size:15px;line-height:1.75;color:var(--sub);word-break:auto-phrase}
+.note{display:block;font-size:14px;line-height:1.7;font-weight:700;color:#8a3a12}
+rt{font-size:.52em;font-weight:400}
+.sub{display:block;margin:6px 0 0 auto;padding:10px 14px;min-height:44px;border:2px solid var(--t);border-radius:12px;background:transparent;
+  color:var(--t);font:inherit;font-size:15px;cursor:pointer}
+.sub[hidden]{display:none}
+.foot{margin:16px 6px 0;font-size:15px;line-height:1.8;color:var(--sub)}
+dialog{width:min(92vw,520px);border:0;border-radius:22px;padding:22px;color:var(--ink);background:#fff}
+dialog::backdrop{background:rgba(20,35,32,.6)}
+dialog h3{margin:0 0 6px;font-size:22px;line-height:1.7}
+dialog p{margin:0 0 12px;font-size:16px;line-height:1.8}
+dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px solid #43534f;border-radius:12px}
+#err{min-height:1.8em;margin:8px 0;color:#a3260f;font-weight:700}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row button{flex:1 1 150px;min-height:56px;border-radius:14px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;border:3px solid #21453f;background:#fff;color:#21453f}
+.row .ok{background:#21453f;color:#fff}
+@media (prefers-reduced-motion:reduce){.btn:active{transform:none}}
+</style>
+</head>
+<body>
+<h1>どれをひらく？</h1>
+<main id="shelves"></main>
+<p class="foot" id="foot"></p>
+
+<dialog id="pc">
+  <form id="pcform" novalidate>
+    <h3 id="pch"></h3>
+    <p id="pcp"></p>
+    <input id="pcnum" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168." aria-labelledby="pch" aria-describedby="err">
+    <p id="err" role="alert"></p>
+    <div class="row">
+      <button type="button" id="pccancel">やめる</button>
+      <button type="submit" class="ok" id="pcok"></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ============================================================
+   サイトを足す・消す・書きかえるのは、この SHELVES の中だけです。
+   ・ふりがなは 漢字《かんじ》 と書くと、上に出ます。
+   ・1行が1つのボタンです。消すときは、その行を消します。
+   ・足したサイトは、ファミリーリンクの「承認済みのサイト」にも入れます。
+   ・このページは公開されます。名前や家のパソコンの番号は書かないでください。
+   ============================================================ */
+const SHELVES = [
+  { emoji:"🎮", title:"ゲーム・タイピング", color:"#e8795a", text:"#3a1207", tint:"#fbe3da", items:[
+    { emoji:"⚔️", name:"英単語《えいたんご》ゆうしゃ", what:"英語《えいご》をうって、てきとたたかう", note:"⌨️ キーボードがいるよ", url:"https://eitango-yusha-k7m4.pages.dev/" },
+    { emoji:"🃏", name:"英単語《えいたんご》神経衰弱《しんけいすいじゃく》", what:"カードをめくって、英語《えいご》のペアをさがす", url:"https://ajisaimomo.github.io/english-memory-game/" },
+    { emoji:"🐈‍⬛", name:"50音《おん》タイピング", what:"ローマ字《じ》をうつ練習《れんしゅう》", url:"https://worksheet-apps.tonytopiko.workers.dev/typing/index.html" },
+    { emoji:"🔤", name:"英単語《えいたんご》タイピング", what:"中1の英単語《えいたんご》をうっておぼえる", url:"https://worksheet-apps.tonytopiko.workers.dev/eitango/index.html" },
+  ]},
+  { emoji:"⚫", title:"囲碁《いご》", color:"#e6b85c", text:"#33230a", tint:"#f8ebcf", items:[
+    { emoji:"💻", name:"囲碁院生《いごいんせい》アプリ", what:"家《いえ》のパソコンのAIとうつ", note:"パソコンがついているときだけ", home:true },
+    { emoji:"⚪", name:"COSUMI《コスミ》", what:"コンピュータと対局《たいきょく》。5路《ろ》から19路《ろ》", url:"https://www.cosumi.net/play.html" },
+    { emoji:"🏅", name:"COSUMI《コスミ》 チャレンジ", what:"9路《ろ》。勝《か》つと級《きゅう》や段《だん》が上《あ》がる", url:"https://www.cosumi.net/challenge.html" },
+    { emoji:"🏆", name:"日本棋院《にほんきいん》", what:"プロの対局《たいきょく》の結果《けっか》と予定《よてい》", url:"https://www.nihonkiin.or.jp/match/2week.html" },
+  ]},
+  { emoji:"🔍", title:"調《しら》べる・読《よ》む", color:"#7fb6d6", text:"#0c2a3c", tint:"#deeef7", items:[
+    { emoji:"🔬", name:"学研《がっけん》キッズネット", what:"科学《かがく》、自由研究《じゆうけんきゅう》、まんが", url:"https://kids.gakken.co.jp/" },
+    { emoji:"📖", name:"学研《がっけん》の辞典《じてん》", what:"勉強《べんきょう》に出《で》てくることばを調《しら》べる", url:"https://kids.gakken.co.jp/jiten/" },
+    { emoji:"📚", name:"国際《こくさい》子《こ》ども図書館《としょかん》", what:"調《しら》べ方《かた》のコツと、本《ほん》のしょうかい", url:"https://www.kodomo.go.jp/guide/kids/index.html" },
+    { emoji:"🗂️", name:"Weblio《ウェブリオ》国語辞典《こくごじてん》", what:"むずかしいことばの意味《いみ》を調《しら》べる", url:"https://www.weblio.jp/" },
+  ]},
+  { emoji:"✏️", title:"勉強《べんきょう》・道具《どうぐ》", color:"#8fc08a", text:"#12301a", tint:"#e2f1df", items:[
+    { emoji:"📝", name:"ちびむすドリル", what:"小学生《しょうがくせい》のプリント。国語《こくご》、算数《さんすう》、理科《りか》、社会《しゃかい》", url:"https://happylilac.net/syogaku.html" },
+    { emoji:"🗣️", name:"調《しら》べる窓口《まどぐち》", what:"文章《ぶんしょう》にふりがなをつける、読《よ》み上《あ》げる", url:"https://manabi-no-madoguchi.vercel.app/" },
+    { emoji:"🎧", name:"英語《えいご》読《よ》み上《あ》げ", what:"入《い》れた英語《えいご》の文《ぶん》を、声《こえ》で聞《き》く", url:"https://ajisaimomo.github.io/english-text-reader/" },
+    { emoji:"🖥️", name:"パソコンのしくみ", what:"パソコンの中《なか》を絵《え》で知《し》る", url:"https://worksheet-apps.tonytopiko.workers.dev/cs1/index.html" },
+    { emoji:"🧰", name:"学習《がくしゅう》ツール室《しつ》", what:"対義語《たいぎご》や精読《せいどく》のプリント（中学生《ちゅうがくせい》むけ）", url:"https://worksheet-apps.tonytopiko.workers.dev/" },
+  ]},
+];
+
+const PC_PORT = "8770";            // 囲碁アプリのアドレスの、: の後ろの数字
+const PC_KEY  = "top.pcAddress";   // 番号は、このタブレットの中だけにのこります
+
+/* ---- ここから下は、さわらなくて大丈夫です ---- */
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ruby = s => esc(s).replace(/([\u4E00-\u9FFF\u3005]+|[A-Za-z]+)《([^》]+)》/g, "<ruby>$1<rt>$2</rt></ruby>");
+const $ = id => document.getElementById(id);
+
+/* 家の中の番号だけを通す。http:// や :8770 が付いていても、全角でもよい。だめなら null */
+function readAddress(raw){
+  const s = String(raw).normalize("NFKC").replace(/[\s\u3000]/g, "").replace(/。/g, ".");
+  const m = s.match(/^(?:http:\/\/)?(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?::(\d{1,5}))?\/?$/i);
+  if (!m) return null;
+  const [a,b,c,d] = m.slice(1,5).map(Number);
+  if ([a,b,c,d].some(n => n > 255)) return null;
+  if (!(a === 192 && b === 168 || a === 10 || a === 172 && b >= 16 && b <= 31)) return null;
+  const port = m[5] ? Number(m[5]) : Number(PC_PORT);
+  if (port < 1 || port > 65535) return null;
+  return [a,b,c,d].join(".") + ":" + port;
+}
+let memory = null;
+function loadPc(){ try { return readAddress(localStorage.getItem(PC_KEY) || ""); } catch(e){ return memory; } }
+function savePc(v){ memory = v; try { localStorage.setItem(PC_KEY, v); } catch(e){} }
+
+function face(it){
+  return '<span class="ico" aria-hidden="true">' + it.emoji + '</span><span><span class="name">' + ruby(it.name) +
+    '</span><span class="what">' + ruby(it.what) + '</span>' + (it.note ? '<span class="note">' + ruby(it.note) + '</span>' : '') + '</span>';
+}
+let openAfter = true;
+function draw(){
+  const pc = loadPc();
+  $("shelves").innerHTML = SHELVES.map(g =>
+    '<section class="shelf" style="--c:' + g.color + ';--t:' + g.text + ';--tint:' + g.tint + '"><h2><span class="e" aria-hidden="true">' + g.emoji + '</span>' + ruby(g.title) + '</h2>' +
+    g.items.map(it => '<div class="item">' + (it.home
+      ? (pc ? '<a class="btn" id="pcgo" href="http://' + pc + '/">' + face(it) + '</a>' : '<button type="button" class="btn" id="pcset">' + face(it) + '</button>') +
+        '<button type="button" class="sub" id="pcchange"' + (pc ? '' : ' hidden') + '>' + ruby("番号《ばんごう》をかえる") + '</button>'
+      : '<a class="btn" href="' + esc(it.url) + '">' + face(it) + '</a>') + '</div>').join("") + '</section>').join("");
+  if ($("pcset")) $("pcset").onclick = () => ask(true);
+  $("pcchange").onclick = () => ask(false);
+}
+function ask(go){
+  openAfter = go;
+  $("err").innerHTML = "";
+  $("pcnum").value = (loadPc() || "").replace(":" + PC_PORT, "");
+  $("pcok").innerHTML = go ? "ひらく" : "おぼえる";
+  $("pc").showModal();
+  $("pcnum").focus();
+}
+$("pch").innerHTML = ruby("家《いえ》のパソコンの番号《ばんごう》");
+$("pcp").innerHTML = ruby("パソコンの囲碁《いご》の画面《がめん》のいちばん下《した》、「iPadで使《つか》う」に出《で》ている数字《すうじ》を入《い》れてね。つぎからは入《い》れなくていいよ。");
+$("foot").innerHTML = ruby("このページにもどるときは、タブレットの「もどる」をつかうか、ホーム画面《がめん》のしるしをおしてね。");
+$("pccancel").onclick = () => $("pc").close();
+$("pcform").onsubmit = e => {
+  e.preventDefault();
+  const v = readAddress($("pcnum").value);
+  if (!v){ $("err").innerHTML = ruby("番号《ばんごう》がちがうみたい。192.168. ではじまる数字《すうじ》を見《み》てみて。"); $("pcnum").focus(); return; }
+  savePc(v);
+  $("pc").close();
+  draw();
+  if (openAfter) $("pcgo").click();
+};
+draw();
+</script>
+</body>
+</html>
