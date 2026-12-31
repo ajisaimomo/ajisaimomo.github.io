@@ -3,6 +3,8 @@
 <title>ひろば</title>
 <meta name="claude:search" content="子どもの質問に短く答えるページの試作。写真の漢字の読み、言葉の意味、どうして、大きい漢字と書き順、天気、金曜ロードショーを、ボタンか声か文字で聞ける。えほんのような色の画面に大きなボタン。おうちの人向けの設定と試しの画面がある。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script>/* タブレットの画面の細かさに合わせて、全体を小さくして1画面に入れる。スマホとパソコンはそのまま */
+(()=>{const m=document.querySelector('meta[name=viewport]'),f=()=>{const w=screen.width,h=screen.height,k=w>h?1280:800;m.content=navigator.maxTouchPoints>0&&Math.min(w,h)>=500&&w<k?'width='+k:'width=device-width, initial-scale=1'};f();addEventListener('orientationchange',()=>setTimeout(f,200));screen.orientation?.addEventListener?.('change',f)})()</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f4ecdb,#1f2147);--ink:light-dark(#2b2947,#fff6d6);--card:light-dark(#fff,#2d3066);--sub:light-dark(#57546f,#cfd0ec);--ac:light-dark(#5a50a8,#b0a9f5);--acink:light-dark(#fff,#1a1b3d);--line:light-dark(#b3a78f,#8386c9);--momo:light-dark(#efc1b3,#6b3a3a);--midori:light-dark(#c2d7ba,#2f5540);--ki:light-dark(#efd48c,#65501c);--mizu:light-dark(#badaea,#28506b);--fs:20px}

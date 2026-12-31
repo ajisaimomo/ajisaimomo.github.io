@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* タブレットの画面の細かさに合わせて、全体を小さくして1画面に入れる。スマホとパソコンはそのまま */
+(()=>{const m=document.querySelector('meta[name=viewport]'),f=()=>{const w=screen.width,h=screen.height,k=w>h?1280:800;m.content=navigator.maxTouchPoints>0&&Math.min(w,h)>=500&&w<k?'width='+k:'width=device-width, initial-scale=1'};f();addEventListener('orientationchange',()=>setTimeout(f,200));screen.orientation?.addEventListener?.('change',f)})()</script>
 <meta name="robots" content="noindex">
 <title>囲碁のどうが</title>
 <style>
