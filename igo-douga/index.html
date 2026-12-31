@@ -51,11 +51,16 @@ rt{font-size:.52em;font-weight:400}
    list の番号は、チャンネルのID(UC…)の先頭を変えたもの。
      UU…   = そのチャンネルの動画ぜんぶ(生中継とショートも入る)
      UULF… = ふつうの動画だけ(生中継、ショートは入らない)
+     UULV… = 生中継だけ(終わった後も見られる)
+     PL…   = そのチャンネルが作った再生リスト
    新しい動画は自動で入ります。漢字《かんじ》 と書くと、ふりがなになります。
    ファミリーリンクでは youtube-nocookie.com だけを承認し、youtube.com は承認しません。 */
 const SHELVES = [
   { name:"試合《しあい》を見《み》る", cls:"", items:[
-    { key:"kiin",  name:"日本棋院《にほんきいん》", what:"プロの試合《しあい》の中継《ちゅうけい》", list:"UUl4UWklKYTaUOZAhSJAprWQ" },
+    { key:"kiin",  name:"日本棋院《にほんきいん》の大会《たいかい》", what:"棋聖戦《きせいせん》、天元戦《てんげんせん》、王座戦《おうざせん》など", list:"UULVl4UWklKYTaUOZAhSJAprWQ" },
+    /* 名人戦の2つは「第〇期」の再生リスト。新しい期が始まったら、囲碁将棋TV(朝日新聞社)の再生リストの番号に替える。 */
+    { key:"meijin", name:"名人戦《めいじんせん》", what:"第《だい》51期《き》の七番勝負《ななばんしょうぶ》", list:"PLNrKPnT2XIFI" },
+    { key:"league", name:"名人戦《めいじんせん》リーグ", what:"第《だい》52期《き》。名人《めいじん》への挑戦者《ちょうせんしゃ》を決《き》める", list:"PLJFoS6ucdwi8" },
     { key:"ryu",   name:"柳時熏《りゅうしくん》プロ", what:"世界《せかい》の試合《しあい》の解説《かいせつ》と、早碁《はやご》", list:"UULFB_68-hQ56d9apO0zYcOC7Q" },
     { key:"gakusei", name:"大学生《だいがくせい》の大会《たいかい》", what:"全日本《ぜんにほん》の決勝《けっしょう》の中継《ちゅうけい》", list:"UUeFK8pkPsx4bCuXO96ytXTw" } ] },
   { name:"打《う》ちながら、考《かんが》えを話《はな》してくれる", cls:"b", items:[
