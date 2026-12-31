@@ -36,7 +36,11 @@ rt{font-size:.52em;font-weight:400}
 .shelf b{display:block;font-size:19px;line-height:1.7}
 .shelf small{display:block;font-size:15px;line-height:1.8;color:var(--sub)}
 #title{display:flex;gap:12px;align-items:center}
-.shelf.n{background:#f1c9b8}.shelf.m{background:#f3dfa6}.shelf.g{background:#cfc3e3}.shelf.w{background:#fff;border:3px solid #9cc7b4}
+.shelf.n{background:#f1c9b8}.shelf.f{background:#ffe08a}
+#star{display:flex;gap:8px;align-items:center;min-height:56px;margin:12px auto 0;padding:4px 24px;border-radius:28px;border:3px solid #c98a00;background:#fff;color:#33230a;font:inherit;font-size:19px;font-weight:700;line-height:1.9;cursor:pointer}
+#star i{font-style:normal;font-size:28px;line-height:1;color:#c98a00}#star[aria-pressed=true]{background:#ffe08a}#star[aria-pressed=true] i{color:#a35f00}
+#star:focus-visible{outline:4px solid #1d2b28;outline-offset:2px}
+.shelf.m{background:#f3dfa6}.shelf.g{background:#cfc3e3}.shelf.w{background:#fff;border:3px solid #9cc7b4}
 .shelf .v b{font-size:16px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .shelf .v{padding-bottom:8px}.shelf .v b,.shelf .v small{margin:6px 12px 0}
 .shelf .words{display:flex;flex-wrap:wrap;gap:10px}
@@ -62,6 +66,7 @@ rt{font-size:.52em;font-weight:400}
 <div id="find" hidden></div>
 <div id="watch" hidden>
   <div id="stage"></div>
+  <button type="button" id="star" aria-pressed="false" hidden></button>
   <p id="say" role="status"></p>
   <div id="list"></div>
   <button type="button" id="more" hidden></button>
@@ -161,6 +166,20 @@ function oboeru(id){
   old.t = (BY[id] || {}).t || (d && d.video_id === id && d.title) || old.t || ""; old.n++; old.at = Date.now();
   try { localStorage.setItem(MEM, JSON.stringify([old, ...a.filter(x => x.id !== id)].slice(0, 200))); } catch (e) {}
 }
+/* お気に入り。これもこのタブレットの中だけに残る */
+const FAV = "igo-douga-suki";
+const suki = () => { try { return JSON.parse(localStorage.getItem(FAV)) || []; } catch (e) { return []; } };
+function star(){
+  const on = suki().some(x => x.id === cur);
+  $("star").hidden = !cur; $("star").setAttribute("aria-pressed", String(on));
+  $("star").innerHTML = "<i>" + (on ? "★" : "☆") + "</i><span>" + ruby(on ? "お気《き》に入《い》りに入《はい》っているよ" : "お気《き》に入《い》りに入《い》れる") + "</span>";
+}
+$("star").onclick = () => {
+  const id = cur, a = suki(), d = player && player.getVideoData && player.getVideoData();
+  const t = (BY[id] || {}).t || (d && d.video_id === id && d.title) || "";
+  try { localStorage.setItem(FAV, JSON.stringify(a.some(x => x.id === id) ? a.filter(x => x.id !== id) : [{ id, t }, ...a])); } catch (e) {}
+  star();
+};
 const WORDS = ["本因坊戦《ほんいんぼうせん》","名人戦《めいじんせん》","棋聖戦《きせいせん》","天元戦《てんげんせん》","王座戦《おうざせん》","詰碁《つめご》","手筋《てすじ》","定石《じょうせき》","布石《ふせき》","一力遼《いちりきりょう》","芝野虎丸《しばのとらまる》","井山裕太《いやまゆうた》","仲邑菫《なかむらすみれ》","上野愛咲美《うえのあさみ》"];
 const days = d => Math.round((new Date(new Date().toDateString()) - new Date(d + "T00:00:00")) / 864e5);
 const itsu = d => { const n = days(d); return n <= 0 ? "きょう" : n === 1 ? "きのう" : n < 14 ? n + "日《にち》まえ" : +d.slice(5, 7) + "月《がつ》" + +d.slice(8) + "日《にち》"; };
@@ -168,6 +187,7 @@ const GAME = ["kiin", "meijin", "rido", "ryu", "gakusei"];
 const rank = o => GAME.includes(o.k.key) ? 0 : 1;
 const byDate = (a, b) => b.d.localeCompare(a.d) || rank(a) - rank(b) || a.i - b.i;
 const SETS = {
+  suki:() => ({ title:"お気《き》に入《い》り", v:suki().map(x => ({ id:x.id, t:x.t, s:BY[x.id] ? BY[x.id].k.name : "" })) }),
   again:() => ({ title:"もう一回《いっかい》見《み》る", v:mita().map(x => ({ id:x.id, t:x.t, s:x.n + "回《かい》見《み》たよ" })) }),
   "new":() => ({ title:"新《あたら》しい動画《どうが》", v:ALL.filter(o => o.d && days(o.d) <= 14 && !mada(o.id)).sort(byDate).map(o => ({ id:o.id, t:o.t, s:itsu(o.d) + "　" + o.k.name })) }),
   /* 試合だけ。中継のチャンネルか、題に「○○ vs ○○」とあるもの */
@@ -199,6 +219,8 @@ function top3(){
     t.append(b);
   }
   const m = SETS.again().v, s = SETS.siai().v, n = SETS["new"]().v.filter(x => !s.some(y => y.id === x.id));
+  const f0 = SETS.suki().v;
+  if (f0.length) t.append(band("f", "お気《き》に入《い》り", f0.slice(0, 4), f0.length > 4 && "suki"));
   if (m.length) t.append(band("g", "もう一回《いっかい》見《み》る", m.slice(0, 4), m.length > 4 && "again"));
   if (s.length) t.append(band("n", "新《あたら》しい試合《しあい》", s.slice(0, 4), s.length > 4 && "siai"));
   if (n.length) t.append(band("m", "新《あたら》しい動画《どうが》", n.slice(0, 4), n.length > 4 && "new"));
@@ -232,7 +254,7 @@ function add(){
     b.setAttribute("aria-pressed", "false");
     m.loading = "lazy"; m.alt = ""; m.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
     b.append(m);
-    b.onclick = () => { cur = id; noted = ""; mark(id); say(""); player.loadVideoById(id); $("stage").scrollIntoView({block:"center"}); };
+    b.onclick = () => { cur = id; noted = ""; star(); mark(id); say(""); player.loadVideoById(id); $("stage").scrollIntoView({block:"center"}); };
     $("list").append(b);
   });
   shown = Math.min(ids.length, shown + STEP);
@@ -243,13 +265,13 @@ $("more").onclick = add;
 
 function close(){
   turn++; if (player && player.destroy) player.destroy();
-  player = null; ids = []; shown = 0;
+  player = null; ids = []; shown = 0; cur = ""; $("star").hidden = true;
   $("stage").textContent = ""; $("list").textContent = ""; $("more").hidden = true;
 }
 function show(){
   const tag = decodeURIComponent(location.hash.slice(1)), c = SHELVES.flatMap(s => s.items).find(x => x.key === tag);
-  const set = ["again", "new", "siai"].includes(tag) ? SETS[tag]() : tag.startsWith("q=") ? SETS.q(tag.slice(2)) : null;
-  const vid = /^v=[\w-]{11}$/.test(tag) && (BY[tag.slice(2)] || UP[tag.slice(2)] || mita().some(x => x.id === tag.slice(2))) ? tag.slice(2) : "";
+  const set = ["suki", "again", "new", "siai"].includes(tag) ? SETS[tag]() : tag.startsWith("q=") ? SETS.q(tag.slice(2)) : null;
+  const vid = /^v=[\w-]{11}$/.test(tag) && (BY[tag.slice(2)] || UP[tag.slice(2)] || mita().concat(suki()).some(x => x.id === tag.slice(2))) ? tag.slice(2) : "";
   close();
   const home = !c && !set && !vid;
   $("home").hidden = !home; $("find").hidden = !set; $("watch").hidden = !c && !vid;
@@ -284,7 +306,7 @@ function open_(c){
     const got = c.ids ? (player.cueVideoById && c.ids.split(" ")) : (player.getPlaylist && player.getPlaylist());
     if (got && got.length){
       clearInterval(t);
-      ids = got.filter(x => !mada(x)); if (!ids.length) ids = got.slice(); add(); mark(ids[0]); cur = ids[0]; noted = "";
+      ids = got.filter(x => !mada(x)); if (!ids.length) ids = got.slice(); add(); mark(ids[0]); cur = ids[0]; noted = ""; star();
       player[c.one ? "loadVideoById" : "cueVideoById"](ids[0]);   // 1本ずつにする。終わっても、次へ勝手に進まない
       say(c.one ? "" : PICK);
     } else if (++n > 60){ clearInterval(t); say(NG); }
