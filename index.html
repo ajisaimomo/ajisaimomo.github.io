@@ -529,7 +529,7 @@ async function hiraku(w){
   if (!$("dai").open) $("dai").showModal(); egaku();
   try { lock = await navigator.wakeLock.request("screen"); } catch (e) {}      // 写している間、画面が暗くならないようにする
   try { if (!S) await yomikomu(""); if (!two && moji.some(c => !S.has(c))){ await yomikomu("2"); two = true; } } catch (x) {}
-  if ($("dai").open && ima === w){ egaku(); if (S && S.has(moji[ix])) $("kaki").click(); }
+  if ($("dai").open && ima === w)egaku();      // 最初は字と意味だけ。書き順は、おしたときだけ(本人、12/31)
 }
 let te1 = false;      // 1画ずつ、手で動かしているとき
 function egaku(n = -1){
@@ -548,7 +548,7 @@ function egaku(n = -1){
 /* 1画だけ、書く向きが見えるように引く。引きおわったら、そのまま止まる */
 function hiku(i){ egaku(i); const p = $("ji").querySelector(".ima"), L = p.getTotalLength(), ms = Math.max(350, L * 14);
   if (!matchMedia("(prefers-reduced-motion:reduce)").matches){ p.animate([{ strokeDasharray:L, strokeDashoffset:L }, { strokeDasharray:L, strokeDashoffset:0 }], { duration:ms }); return ms; } return 800; }
-$("mae").onclick = () => { ix--; te1 = false; egaku(); $("kaki").click(); }; $("tsugi").onclick = () => { ix++; te1 = false; egaku(); $("kaki").click(); };
+$("mae").onclick = () => { ix--; te1 = false; egaku(); }; $("tsugi").onclick = () => { ix++; te1 = false; egaku(); };
 $("ikkaku").onclick = () => { te1 = true; ka < 0 ? hiku(0) : egaku(ka); $("su1").focus(); };      // 動いている途中なら、その画で止める
 $("mo1").onclick = () => { if (ka > 0) egaku(ka - 1); }; $("su1").onclick = () => { if (ka < S.get(moji[ix]).length - 1) hiku(ka + 1); };
 $("kaki").onclick = () => { te1 = false; const n = S.get(moji[ix]).length, f = i => { if (i >= n) return egaku(); const ms = hiku(i); ti = setTimeout(() => f(i + 1), ms + 250); }; f(0); };
