@@ -319,6 +319,7 @@ async function tenki(){
 tenki(); document.addEventListener("visibilitychange", () => { if (!document.hidden) tenki(); });
 
 /* ---- 調べる。答えは出さない。書いたものは、このタブレットの中だけにのこる ---- */
+let AIMATI = "", AIIMA = false;
 const SK = "hiroba-shirabe", MICHI = ["問《と》い", "予想《よそう》", "さがす", "たしかめる", "ノート"];
 const kara = () => ({ na:"", toi:"", yoso:"", kw:null, pg:[], i:0, d:ymd(new Date()) });
 let SS = { ima:kara(), mae:[] }; try { const x = JSON.parse(localStorage.getItem(SK)); if (x && x.ima && x.mae) SS = x; } catch (e) {}
@@ -428,7 +429,13 @@ function shirabe(n = SS.ima.i){
     const mi = () => chips.forEach(([b, w]) => b.setAttribute("aria-pressed", String(ku().includes(w)))), t = el("div", { class:"ta" }), dan = (x, L) => { if (L.length) t.append(el("p", { class:"hi", h:ruby(x) }), el("div", { class:"gy" }, ...L.map(chip))); };
     const w0 = yomiNashi;
     const w1 = [...new Set([...(miji && s.na && (!/^[ぁ-んー\s　]+$/.test(s.na) || !naku(s.na).length) ? [s.na] : []), ...naku(s.na), ...naku(s.toi)])].slice(0, 7), w2 = naku(s.yoso).filter(x => !w1.includes(x)).slice(0, 5), w3 = [...new Set(HINTO.filter(x => x[0].test(zen)).flatMap(x => x[1]))].slice(0, 3);
-    dan("知《し》りたいことから", w1); dan("予想《よそう》から", w2); dan("足《た》すと、もとに近《ちか》づく", [...new Set([...w3, ...(HITO.test(zen) ? ["インタビュー", "公式《こうしき》", "記録《きろく》", "きっかけ"] : ["実験《じっけん》", "観察《かんさつ》", "研究《けんきゅう》", "図鑑《ずかん》"])])].filter(x => !w1.includes(w0(x)) && !w2.includes(w0(x))).slice(0, 5));
+    const bun3 = [s.na, s.toi, s.yoso].join("|"), aiD = s.ai && s.ai.b === bun3 ? s.ai : null, rb = x => /[一-龠]/.test(x.ji) && x.yomi ? x.ji + "《" + x.yomi + "》" : x.ji;
+    if (aiD){ dan("さがす言葉《ことば》", aiD.k.map(rb)); dan("足《た》すと、もとに近《ちか》づく", aiD.t.map(rb)); }
+    else { dan("知《し》りたいことから", w1); dan("予想《よそう》から", w2); dan("足《た》すと、もとに近《ちか》づく", [...new Set([...w3, ...(HITO.test(zen) ? ["インタビュー", "公式《こうしき》", "記録《きろく》", "きっかけ"] : ["実験《じっけん》", "観察《かんさつ》", "研究《けんきゅう》", "図鑑《ずかん》"])])].filter(x => !w1.includes(w0(x)) && !w2.includes(w0(x))).slice(0, 5)); }
+    if (!aiD && AI && localStorage.getItem(AIKAGI) && (s.na || s.toi) && AIMATI !== bun3){ AIMATI = bun3; AIIMA = true;      // 書いた文を送って、言葉だけもらう
+      aiKiku("/sagasu", { na:s.na, toi:s.toi, yoso:s.yoso }).then(j => { AIIMA = false; const L = x => (x || []).filter(y => y.ji && y.ji.length < 16 && !/[《》]/.test(y.ji + y.yomi)); if (L(j.kotoba).length) s.ai = { b:bun3, k:L(j.kotoba).slice(0, 7), t:L(j.tasu).slice(0, 4) }; kioku();
+        if (SS.ima === s && s.i === 2 && !$("shiraberu").hidden && [s.na, s.toi, s.yoso].join("|") === bun3){ if (s.ai && s.ai.b === bun3) shirabe(2); else put($("pan").querySelector(".iu"), ""); } }); }
+    if (!aiD && AIIMA && AIMATI === bun3) put(a.iu, "もっといい言葉《ことば》を考《かんが》えているよ……");
     p.append(a.box, a.iu, t); mi();
     const g = soto(el("a", { class:"bt go t", href:"#", h:"<span>" + ruby("この言葉《ことば》でさがす") + "</span>" })); if (waku){ g.target = "_blank"; g.rel = "noopener"; }
     g.onclick = e => { if (!(s.kw || "").trim()){ e.preventDefault(); put(a.iu, "さがす言葉《ことば》を入《い》れてね"); a.i.focus(); } else g.href = SAGASU(s.kw.trim()); };
