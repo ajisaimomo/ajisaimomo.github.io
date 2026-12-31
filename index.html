@@ -43,7 +43,7 @@ a,button,input,textarea{font:inherit;color:inherit;text-decoration:none;-webkit-
 .fu>*{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;background:#fff;border-radius:34px;padding:20px 14px;min-height:230px;width:100%}
 .fu .i{display:grid;place-items:center;width:104px;height:104px;border-radius:30px;background:var(--c);font-size:56px}.fu .i svg{width:76px;height:76px}.fu .i img{width:104px;height:104px;border-radius:30px;object-fit:cover;object-position:18% 50%}
 .fu b{font-size:23px}.fu small{font-size:15px;color:var(--sub);line-height:1.7}
-@media (min-width:900px){#tal{flex:1;grid-template-columns:repeat(3,1fr);max-height:430px}#tal .i{width:132px;height:132px;border-radius:36px}#tal .i svg{width:100px;height:100px}#tal>*{gap:14px}}
+@media (min-width:900px){#tal{flex:1;grid-template-columns:repeat(4,1fr);max-height:430px}#tal .i{width:132px;height:132px;border-radius:36px}#tal .i svg{width:100px;height:100px}#tal>*{gap:14px}}
 @media (min-width:1100px){#utl{flex:1;grid-template-columns:repeat(6,1fr);max-height:430px}#utl .i{width:120px;height:120px;border-radius:34px;font-size:66px}#utl .i svg{width:100px;height:100px}#utl>*{gap:14px}}
 .kae{align-self:center;background:none;color:var(--sub);min-height:44px;font-size:15px}
 #hoka .fu{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}#hoka .fu>*{min-height:150px;padding:14px 8px}#hoka .i,#hoka .i img{width:72px;height:72px;border-radius:20px;font-size:38px}#hoka .i svg{width:52px;height:52px}#hoka b{font-size:16px}
@@ -77,7 +77,7 @@ textarea{line-height:1.6;resize:none}::placeholder{color:#5d6b7c;opacity:1;font-
 .ko{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;background:#e6f7ec;color:#06331c;font-size:18px}.ko svg{width:28px;height:28px}
 .sasoi{flex:1;display:grid;place-items:center;min-height:220px}.sasoi svg{height:min(42vh,300px);width:auto}
 /* 漢字の答え。前の「きいてみよう」と同じ流れ: 字と意味 → おしたら大きい字 → おしたら書き順 */
-.kt{background:#fff;border-radius:34px;padding:20px 28px 24px;display:grid;gap:14px;justify-items:start}.kt[hidden]{display:none}
+.kt{background:#fff;border-radius:34px;padding:20px 28px 24px;display:grid;gap:14px;justify-items:start}.kt[hidden],.bt[hidden]{display:none}
 .kt .ji{margin:0;font-family:"BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:min(96px,18vw);line-height:1.6;font-weight:700}.kt .ji rt{font-size:.3em;font-weight:700}
 .kt .im{margin:0;font-size:29px;line-height:2;font-weight:700}.kt .im small{font-size:15px;color:var(--sub);font-weight:400}.kt .bt{min-height:72px;font-size:23px}
 #kou em{line-height:2.1}#kou .kj2{background:var(--b);color:#fff;min-height:58px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:8px}#kou .kj2 svg{width:26px;height:26px}
@@ -161,6 +161,7 @@ dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px soli
   </form>
 </dialog>
 <script src="asobu/logic.js"></script>
+<script src="asobu/kosen.js"></script>
 <script>window.HIROBA_AI = "https://hiroba-ai.tonytopiko.workers.dev";</script>
 <script>
 /* ============================================================
@@ -181,6 +182,7 @@ const TANO = [    // お楽しみ
   { i:"tano", c:"#ffe0ea", name:"言葉《ことば》あそび", what:"だじゃれ、回文《かいぶん》、さかさま言葉《ことば》", url:"asobu/index.html#tano" },
   { i:"eiga", c:"#eadcf3", name:"金曜《きんよう》ロードショー", what:"今週《こんしゅう》は、何《なに》をやるかな", url:"asobu/index.html#eiga" },
   { i:"kosen", c:"#fbe3b5", name:"古銭《こせん》ずかん", what:"昔《むかし》のお金《かね》をさがす", url:"asobu/index.html#kosen" },
+  { i:"nefuda", c:"#d3efff", name:"いくら？", what:"写真《しゃしん》で、物《もの》のねだんを調《しら》べる", url:"#nedan" },
 ];
 const HOKA = [
   { img:"e/yusha.jpg", c:"#2f7d4e", name:"英単語《えいたんご》ゆうしゃ", url:"https://eitango-yusha-k7m4.pages.dev/" },
@@ -279,6 +281,7 @@ $("gu").innerHTML = "<b>" + ruby("囲碁《いご》を打《う》つ") + "</b>
 $("mi").innerHTML = "<b>" + ruby("囲碁《いご》を見《み》る") + "</b>" + MIRU; soto($("mi"));
 $("gs").innerHTML = "<b>" + ruby("調《しら》べる") + "</b>" + SHIRA; $("gk").innerHTML = "<b>" + ruby("漢字《かんじ》") + "</b>" + KANA;
 $("ty").innerHTML = '<img alt="" src="' + TYPING.img + '"><span>' + TYPING.name + "</span>"; $("ty").href = TYPING.url; soto($("ty"));
+IC.nefuda = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12v18l27 27a5 5 0 007 0l15-15a5 5 0 000-7L30 8H12a4 4 0 00-4 4z" fill="#ff8b5e"/><circle cx="19" cy="19" r="4.500" fill="#fff"/><g transform="rotate(45 36 36)" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M28 25l8 10 8-10M36 35v13M29 37h14M29 43h14"/></g></svg>';
 const fuda = x => soto(el("a", { class:"t", href:x.url, h:'<span class="i" style="--c:' + x.c + '">' + (x.img ? '<img alt="" src="' + x.img + '">' : x.i ? IC[x.i] : x.em) + "</span><b>" + ruby(x.name) + "</b>" + (x.what ? "<small>" + ruby(x.what) + "</small>" : "") }));
 $("ta").innerHTML = IC.tano + "<span>" + ruby("お楽《たの》しみ") + "</span>"; $("ta").href = "#tanoshimi"; $("tal").append(...TANO.map(fuda)); put("tah", "お楽《たの》しみ");
 put("pg", "PlayGoの中継《ちゅうけい》"); put("plh", "おうちの人《ひと》に聞《き》いてから、いっしょに見《み》てね"); put("plp", "プロの試合《しあい》を見《み》るところだよ。ここで打《う》つのは、13歳《さい》になってから。"); put("plno", "やめる"); $("plgo").innerHTML = "<span>" + ruby("いっしょに見《み》る") + "</span>";
@@ -471,14 +474,14 @@ fetch("kanji/imi2.json").then(r => r.json()).then(j => { M = j; }).catch(() => {
 const yomikomu = async n => { const [a, b] = await Promise.all(["strokes", "yomi"].map(f => fetch("kanji/" + f + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); })));
   S = new Map([...S || [], ...a]); Y = new Map([...Y || [], ...b.map(x => [x[0], x])]); };
 const word = () => $("kotoba").value.normalize("NFKC").trim();
-$("miru").innerHTML = "<span>" + ruby("見《み》る") + "</span>"; $("hana").innerHTML = MIC + "<span>" + ruby("話《はな》す") + "</span>"; $("sha").innerHTML = CAM + "<span>" + ruby("読《よ》めない字《じ》を写真《しゃしん》で") + "</span>";
+$("miru").innerHTML = "<span>" + ruby("見《み》る") + "</span>"; $("hana").innerHTML = MIC + "<span>" + ruby("話《はな》す") + "</span>"; $("sha").innerHTML = CAM + "<span>" + ruby("写真《しゃしん》で聞《き》く") + "</span>";
 $("sasoi").innerHTML = MITEN; $("kotoba").placeholder = "知りたい言葉を入れてね"; $("kotoba").setAttribute("aria-label", "知りたい言葉");
 $("hana").onclick = () => hanasu($("hana"), $("kotoba"), $("say"), () => sagase());
 /* ---- AIの窓口(言葉の意味と、写真の字の読みだけ)。住所が空の間は使わない ---- */
 const AI = window.HIROBA_AI || "", AIM = {}, AIKAGI = "hiroba-aikotoba";
 const DAME = { kyouwa:"AIは、今日《きょう》はここまで。また明日《あした》ね", aikotoba:"AIの準備《じゅんび》がまだだよ。おうちの人に言《い》ってね" };
-async function aiKiku(saki, o){
-  let r; try { r = await fetch(AI + saki, { method:"POST", headers:{ "content-type":"application/json", "x-aikotoba":encodeURIComponent(localStorage.getItem(AIKAGI) || "") }, body:JSON.stringify(o), signal:AbortSignal.timeout(45000) }); } catch (e) { return { dame:"つながらなかったよ。もう1回《かい》やってみてね" }; }
+async function aiKiku(saki, o, ms = 45000){
+  let r; try { r = await fetch(AI + saki, { method:"POST", headers:{ "content-type":"application/json", "x-aikotoba":encodeURIComponent(localStorage.getItem(AIKAGI) || "") }, body:JSON.stringify(o), signal:AbortSignal.timeout(ms) }); } catch (e) { return { dame:"つながらなかったよ。もう1回《かい》やってみてね" }; }
   const j = await r.json().catch(() => ({})); return r.ok ? j : { e:j.e, dame:DAME[j.e] || "うまくいかなかったよ。もう1回《かい》やってみてね" };
 }
 const fshin = el("input", { type:"file", accept:"image/*", hidden:"" }); document.body.append(fshin);
@@ -489,7 +492,8 @@ const pt = e => { const r = $("cv").getBoundingClientRect(), f = (v, a, b) => Ma
 $("waku").onpointerdown = e => { sx = pt(e); $("waku").setPointerCapture(e.pointerId); };
 $("waku").onpointermove = e => { if (!sx) return; const [a, b] = pt(e), w = Math.abs(a - sx[0]), h = Math.abs(b - sx[1]); if (w < .03 || h < .03) return; bx = { x:Math.min(a, sx[0]), y:Math.min(b, sx[1]), w, h }; hako(); };
 $("waku").onpointerup = $("waku").onpointercancel = () => { sx = null; };
-const kesuSha = () => { $("cv").width = $("cv").height = 1; $("kiru").hidden = true; };
+const NM = () => location.hash === "#nedan";
+const kesuSha = () => { nban++; $("cv").width = $("cv").height = 1; $("kiru").hidden = true; };
 fshin.onchange = async () => {                   // 写真を出して、聞きたい所を指で囲んでもらう。送るのは、囲んだ中だけ
   const f = fshin.files[0]; fshin.value = ""; if (!f) return; narabe([]); put("say", "");
   try { const b = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = $("cv"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); }
@@ -497,15 +501,37 @@ fshin.onchange = async () => {                   // 写真を出して、聞き�
   $("sasoi").hidden = true; $("kiru").hidden = false; bx = { x:.1, y:.12, w:.8, h:.76 }; hako();
 };
 put("kirup", "聞《き》きたいところを、指《ゆび》で囲《かこ》んでね。枠《わく》の中《なか》だけ送《おく》るよ");
-$("kirub").append(bt("何《なん》て読《よ》む？", yomuSha, "go"), bt("とりなおす", () => { kesuSha(); fshin.click(); }), bt("やめる", () => { kesuSha(); narabe([]); }));
-async function yomuSha(){
+$("kirub").append(bt("何《なん》て読《よ》む？", yomuSha, "go yb"), bt("いくら？", ikuraSha, "go"), bt("とりなおす", () => { kesuSha(); fshin.click(); }), bt("やめる", () => { kesuSha(); narabe([]); }));
+function kiriSha(){                              // 囲んだ中だけを切りとる
   const v = $("cv"), w = Math.max(8, bx.w * v.width), h = Math.max(8, bx.h * v.height), r = Math.min(1, 1500 / Math.max(w, h)), c = el("canvas"); c.width = w * r; c.height = h * r;
-  c.getContext("2d").drawImage(v, bx.x * v.width, bx.y * v.height, w, h, 0, 0, c.width, c.height); kesuSha();      // 小さくしてから送る。撮った場所などの記録も、ここで消える
+  c.getContext("2d").drawImage(v, bx.x * v.width, bx.y * v.height, w, h, 0, 0, c.width, c.height); kesuSha(); return c.toDataURL("image/jpeg", .85);      // 小さくしてから送る。撮った場所などの記録も、ここで消える
+}
+async function yomuSha(){
+  const sh = kiriSha();
   put("say", "写真《しゃしん》の字《じ》を読《よ》んでいるよ……"); $("sha").disabled = true;
-  const j = await aiKiku("/shashin", { shashin:c.toDataURL("image/jpeg", .85) });
+  const j = await aiKiku("/shashin", { shashin:sh });
   $("sha").disabled = false; if (j.dame) return put("say", j.dame);
   const k = (j.kotoba || []).filter(x => x.ji && x.imi); if (!k.length) return put("say", "字《じ》がよく見《み》えなかったよ。近《ちか》くで、もう1回《かい》とってみてね");
-  k.forEach(x => { AIM[x.ji] = [x.yomi, x.imi, 1]; }); put("say", "AIが読《よ》んだよ。まちがうこともあるよ"); narabe([...new Set(k.map(x => x.ji))]);
+  k.forEach(x => { AIM[x.ji] = [x.yomi, seiri(x.imi), 1]; }); put("say", "AIが読《よ》んだよ。まちがうこともあるよ"); narabe([...new Set(k.map(x => x.ji))]);
+}
+/* 物の値段。写真なら、まず何の写真かを見て、古銭ずかんにある物は、ずかんの値段を出す。ほかはウェブで調べる(1日3回。同じ物は30日、前の答え) */
+DAME.kyouned = "値段《ねだん》を調《しら》べるのは、今日《きょう》はここまで。また明日《あした》ね";
+let nban = 0; const kfu = t => ruby(String(t).replace(/｜/g, ""));
+const nKotae = (t, ...x) => { narabe([]); $("sasoi").hidden = true; ima = ""; const g = $("kt"); g.replaceChildren(el("p", { class:"im", h:kfu(t) }), el("div", { class:"gy" }, ...x)); g.hidden = false; };
+const nYomu = t => bt("声《こえ》で聞《き》く", () => yomu(Kiku.hiraku(t, "kana").replace(/[「」]/g, " ")), "", KOE);
+function nKosen(a){ if (a.length > 1) return nKotae("どのお金《かね》かな？", ...a.slice(0, 4).map(x => bt(x.na.replace(/｜/g, ""), () => nKosen([x])))); const k = Kosen.kotae(a[0]), z = el("a", { class:"bt t", href:"asobu/index.html#kosen", h:"<span>" + ruby("古銭《こせん》ずかんへ") + "</span>" }); nKotae(k.text, nYomu(k.text), z); }
+async function ikuraSha(){
+  const sh = kiriSha(), n = ++nban; put("say", ""); nKotae("何《なに》かな？ 見《み》ているよ……"); const j = await aiKiku("/mono", { shashin:sh }); if (n !== nban) return;
+  if (j.dame) return nKotae(j.dame); if (j.kind === "dame") return nKotae(Kiku.KIMATTA.dame);
+  if (j.kind !== "mono" || !j.mono) return nKotae("写真《しゃしん》だけでは、何《なに》か分《わ》からなかったよ。明《あか》るいところで、大《おお》きくとってみてね");
+  const z = Kosen.shashin(j.mono, j.kuwashiku); return z.length ? nKosen(z) : nedan(j.mono + (j.kuwashiku ? "(" + j.kuwashiku + ")" : ""));
+}
+async function nedan(t){
+  const w = Kiku.kakusu(yomiNashi(t).replace(/｜/g, "")).q, z = Kosen.mitsukeru(w), n = ++nban; if (z.length) return nKosen(z);
+  nKotae("「" + yomiNashi(w).replace(/[《》]/g, "") + "」の値段《ねだん》を調《しら》べているよ。1分《ぷん》くらいかかるよ……"); const j = await aiKiku("/nedan", { mono:w }, 100000); if (n !== nban) return;
+  if (j.dame) return nKotae(j.dame); const k = Kiku.nedan(j, Array(j.moto || 0).fill(1));
+  if (k.kind === "erabu") return nKotae(k.text, ...k.erabu.map(x => bt(x.label.replace(/｜/g, ""), () => nedan(x.toi.replace(/\s*(って|は)?[\s、]*(いくら|何円|ねだん|値段).*$/, "") || x.label))));
+  nKotae(k.text, nYomu(k.text)); if (k.kind === "kotae") $("kt").firstChild.insertAdjacentHTML("beforeend", "<br><small>" + ruby("AIがインターネットで調《しら》べたよ。まちがうこともあるよ") + "</small>");
 }
 const SAKI = { いご:["囲碁"], きし:["棋士"], きりょく:["棋力"], たいきょく:["対局"], いし:["石"], て:["手"] };   // よく使う言葉は、いちばん前に出す
 batsu($("kotoba")); $("kotoba").addEventListener("input", () => { if (!$("kotoba").value){ put("say", ""); kesuSha(); narabe([]); } });
@@ -524,6 +550,7 @@ $("q").onsubmit = e => { e.preventDefault(); sagase(); };
 async function sagase(){
   const w = word(); put("say", ""); kesuSha(); narabe([]); if (mimamoru(w)) return;
   if (!w){ put("say", "上《うえ》に、言葉《ことば》を入《い》れてね"); return $("kotoba").focus(); }
+  if (NM()) return AI ? nedan(w.replace(/(って|は)?、?(いくら|なんえん|何円|ねだん|値段).*$/, "") || w) : put("say", "まだ準備中《じゅんびちゅう》だよ");
   if (/[一-龠]/.test(w)) return kotae(w);
   const k0 = await sagasu(), k = /^[ァ-ヶー]+$/.test(w) && !(await jisho()).has(hiraY(w)) && AI ? [] : k0; if (w !== word()) return;
   if (!k.length && AI && /^[ぁ-んァ-ヶー]{2,12}$/.test(w)) return kotae(w);      // ロボットなど、漢字のない言葉も、意味を出す
@@ -533,18 +560,21 @@ async function sagase(){
 }
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-5.500L16 4l4 4L9.500 18.500z" fill="#ffd043" stroke="currentColor" stroke-width="1.500"/><path d="M4 20l1-3.500 2.500 2.500z" fill="currentColor"/></svg>';
 /* 意味。M と AIM は [読み, 意味(ふりがなつき), AIなら1] */
-const imi0 = w => M[w] || AIM[w], imi1 = w => (imi0(w) || [])[1] || "", yomuI = w => yomu((imi0(w)[0] ? imi0(w)[0] + "。" : "") + yomiNashi(imi1(w)));
+const MOTT = {}, kanaY = t => String(t || "").replace(/[一-龠々]+《([^》]*)》/g, "$1"), seiri = t => window.Kiku ? Kiku.totonoeru(t).replace(/｜/g, "") : String(t || "");
+const imi0 = w => M[w] || AIM[w], imi1 = w => (imi0(w) || [])[1] || "", yomuI = w => yomu((imi0(w)[0] ? imi0(w)[0] + "。" : "") + kanaY(imi1(w) + (MOTT[w] || "")));
 const kakij = w => el("button", { type:"button", class:"bt go t", on:() => hiraku(w), h:PEN + "<span>" + ruby("書《か》き順《じゅん》を見《み》る") + "</span>" });
 const hiraY = y => String(y || "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 /* 言葉の上に読みを付ける。送りがなには付けない */
 function furiW(w, y){ y = hiraY(y); const m = w.match(/^([一-龠々]+)([ぁ-ん]*)$/); return m && y.endsWith(m[2]) && y.length > m[2].length ? m[1] + "《" + y.slice(0, y.length - m[2].length) + "》" + m[2] : w; }
 function kotae(w, y){                            // 前の「きいてみよう」と同じ。まず字と読みと意味だけを出す
   ima = w; narabe([]); $("sasoi").hidden = true; const g = $("kt"), j = el("p", { class:"ji" }), im = el("p", { class:"im" }), b = el("div", { class:"gy" });
-  const kaku = () => { const m = imi0(w); put(j, furiW(w, (m && m[0]) || y)); if (!m) return; im.innerHTML = ruby(m[1]) + (m[2] ? "<small> (AIが書いたよ)</small>" : ""); if (!b.children[1]) b.append(bt("声《こえ》で聞《き》く", () => yomuI(w), "", KOE)); };
+  const kaku = () => { const m = imi0(w); put(j, furiW(w, (m && m[0]) || y)); if (!m) return; im.innerHTML = ruby(m[1]) + (m[2] ? "<small> (AIが書いたよ)</small>" : ""); if (MOTT[w]) im.insertAdjacentHTML("beforeend", "<br>" + ruby(MOTT[w]) + "<small> (AIが書いたよ)</small>");
+    if (!b.children[1]) b.append(bt("声《こえ》で聞《き》く", () => yomuI(w), "", KOE)); if (AI && !MOTT[w] && !b.querySelector(".mt")) b.append(mt); };
+  const mt = bt("もっと", async () => { mt.disabled = true; put(mt, "調《しら》べているよ……"); const r = await aiKiku("/imi", { kotoba:w, motto:true, imi:yomiNashi(imi1(w)) }); if (r.imi && r.wakaru !== false){ MOTT[w] = seiri(r.imi); mt.remove(); if (ima === w) kaku(); } else put(mt, r.dame || "これより先《さき》は、分《わ》からなかったよ"); }, "mt");
   b.append(kakij(w)); g.replaceChildren(j, im, b); g.hidden = false; kaku(); if (imi0(w)) return;
   if (!y && w.length > 1) jisho().then(d => { if (!y && !imi0(w)){ for (const [k, v] of d) if (v.includes(w)){ y = k; break; } if (ima === w) kaku(); } });
   if (!AI) return put(im, "この言葉《ことば》の意味《いみ》は、まだ入《はい》っていないよ");
-  put(im, "意味《いみ》を調《しら》べているよ……"); aiKiku("/imi", { kotoba:w }).then(r => { if (r.imi && r.wakaru) AIM[w] = [r.yomi, r.imi, 1]; if (ima !== w) return; if (imi0(w)) kaku(); else put(im, r.dame || "この言葉《ことば》は、AIにも分《わ》からなかったよ"); });
+  put(im, "意味《いみ》を調《しら》べているよ……"); aiKiku("/imi", { kotoba:w }).then(r => { if (r.imi && r.wakaru) AIM[w] = [r.yomi, seiri(r.imi), 1]; if (ima !== w) return; if (imi0(w)) kaku(); else put(im, r.dame || "この言葉《ことば》は、AIにも分《わ》からなかったよ"); });
 }
 function narabe(k, from = 0){                   // 1度に3つだけ、大きく出す
   const g = $("kou"); g.textContent = ""; $("sasoi").hidden = !!k.length; $("kt").hidden = true; if (k.length) ima = "";
@@ -612,12 +642,14 @@ $("pcform").onsubmit = e => {
 
 
 /* ---- 画面の切りかえ。タブレットの「戻る」でも戻れる ---- */
-const V = ["utsu", "tanoshimi", "hoka", "shiraberu", "kanji"];
+const V = ["utsu", "tanoshimi", "hoka", "shiraberu", "kanji"]; let kmae = "";
+/* 「いくら？」は、漢字の部屋と同じ形を使う */
+function heyaK(nd){ put("kah", nd ? "いくら？" : "漢字《かんじ》"); $("kotoba").placeholder = nd ? "物の名前を入れてね" : "知りたい言葉を入れてね"; $("kotoba").setAttribute("aria-label", $("kotoba").placeholder); $("miru").innerHTML = "<span>" + ruby(nd ? "調《しら》べる" : "見《み》る") + "</span>"; document.querySelector("#kanji .mo").href = nd ? "#tanoshimi" : "#"; document.querySelector("#kirub .yb").hidden = nd; if (kmae !== String(nd)){ kmae = String(nd); $("kotoba").value = ""; put("say", ""); kesuSha(); narabe([]); } }
 function show(){
-  const h = location.hash.slice(1), v = V.includes(h) ? h : "home"; if (rec) rec.stop(); yomuna();
+  const h0 = location.hash.slice(1), h = h0 === "nedan" ? "kanji" : h0, v = V.includes(h) ? h : "home"; if (v === "kanji") heyaK(h0 === "nedan"); if (rec) rec.stop(); yomuna();
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
   for (const x of ["home", ...V]) $(x).hidden = x !== v;
-  document.title = v === "home" ? "ひろば" : { utsu:"囲碁を打つ", tanoshimi:"お楽しみ", hoka:"ほか", shiraberu:"調べる", kanji:"漢字" }[v] + " | ひろば";
+  document.title = v === "home" ? "ひろば" : { utsu:"囲碁を打つ", tanoshimi:"お楽しみ", hoka:"ほか", shiraberu:"調べる", kanji:h0 === "nedan" ? "いくら？" : "漢字" }[v] + " | ひろば";
   if (v === "shiraberu") shirabe(); scrollTo(0, 0);
 }
 /* おうちの人が、はじめに1回だけ、住所の最後に #junbi を付けて開く */
