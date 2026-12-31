@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>ひろば</title>
+<meta name="claude:search" content="子どもの質問に短く答えるページの試作。写真の漢字の読み、言葉の意味、どうして、大きい漢字と書き順、天気、金曜ロードショーを、ボタンか声か文字で聞ける。えほんのような色の画面に大きなボタン。おうちの人向けの設定と試しの画面がある。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4ecdb,#1f2147);--ink:light-dark(#2b2947,#fff6d6);--card:light-dark(#fff,#2d3066);--sub:light-dark(#57546f,#cfd0ec);--ac:light-dark(#5a50a8,#b0a9f5);--acink:light-dark(#fff,#1a1b3d);--line:light-dark(#b3a78f,#8386c9);--momo:light-dark(#efc1b3,#6b3a3a);--midori:light-dark(#c2d7ba,#2f5540);--ki:light-dark(#efd48c,#65501c);--mizu:light-dark(#badaea,#28506b);--fs:20px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.7 "BIZ UDPGothic","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip;word-break:auto-phrase;overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:8px 16px;background:var(--card);touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid var(--ac);outline-offset:2px}
+button:disabled{opacity:.5}
+.k{word-break:keep-all;line-break:strict}
+ruby{ruby-align:center}ruby+ruby,ruby+wbr+ruby{margin-left:.15em}rt{font-size:max(.5em,9px);line-height:1.1}
+#ko{min-height:100%;display:flex;flex-direction:column;max-width:760px;margin:auto;padding:12px 16px 0}
+header{display:flex;align-items:center;gap:10px}
+header h1{font-size:22px;white-space:nowrap;margin:0;flex:1;line-height:1.2}
+header button{font-size:15px;padding:8px 11px;min-height:48px;background:none}#gohome{border:2px solid var(--line);background:var(--card);font-weight:700}
+main{flex:1;padding:12px 0 20px}
+.mi{font-size:14px;margin:6px 0 0;color:var(--ink)}
+body:has(#hajime:not([hidden])){background:repeating-linear-gradient(90deg,light-dark(#a9d487,#1f3a2a) 0 45px,light-dark(#9bca78,#1a3324) 45px 90px)}#ko:has(#hajime:not([hidden])) form{background:none}
+.yane{position:relative;padding:22px 0 0;background:light-dark(#c4513d,#7d2f22);clip-path:polygon(50% 0,100% 62%,100% 100%,0 100%,0 62%)}
+.aisatsu{display:flex;align-items:flex-end;justify-content:center;gap:4px;min-height:104px;padding:0 13%;background:light-dark(#fdf3df,#33305c);clip-path:polygon(50% 0,88% 62%,88% 100%,12% 100%,12% 62%)}
+.aisatsu p{margin:0 0 4px;font-weight:700;font-size:min(calc(var(--fs)*1.05),5vw);line-height:1.7;white-space:nowrap}
+#tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px;background:light-dark(#8a5a3b,#4d3322);border-radius:0 0 14px 14px;margin:0 0 12px}
+#tiles button{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;min-height:118px;border-radius:4px;font-weight:700;font-size:min(calc(var(--fs)*.9),4.9vw);line-height:1.5;padding:7px 4px 4px;color:var(--ink);white-space:nowrap}
+#tiles svg{width:100%;height:70px}#tiles button:nth-child(1){background:light-dark(#dfe3f7,#353b66)}#tiles button:nth-child(2){background:light-dark(#f7dfc0,#54402f)}#tiles button:nth-child(3){background:light-dark(#ffe48a,#5c4d1c)}#tiles button:nth-child(4){background:light-dark(#e3efcb,#33492f)}#tiles button:nth-child(5){background:light-dark(#d9eef9,#264658)}#tiles button:nth-child(6){background:light-dark(#eadcf3,#46345a)}#tiles button:nth-child(7){background:light-dark(#f9e2b5,#594521)}#tiles button:nth-child(8){background:light-dark(#ffdcd2,#5e3733)}
+#chuui{padding:4px 6px}
+.i-terebi svg{background:light-dark(transparent,#e9e6ff);border-radius:7px}
+.i-doushite{background:var(--momo)}.i-imi{background:var(--midori)}.i-yomu{background:var(--ki)}.i-ookiku{background:var(--mizu)}
+.yomiage{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#kotae{background:var(--card);border-radius:24px;padding:18px 20px 20px}
+#kotae h2{font-size:calc(var(--fs)*.85);font-weight:400;margin:0 0 10px;color:var(--sub)}
+#kotae .txt{font-size:calc(var(--fs)*1.2);line-height:2;margin:0;font-weight:700}
+#kotae .moto{font-size:14px;color:var(--sub);margin:12px 0 0}
+.gyou{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.gyou button{border:2px solid var(--line);font-weight:700}
+.gyou button.tsuyo{background:var(--ac);color:var(--acink);border-color:var(--ac)}
+.kotoba{display:grid;gap:10px;margin-top:14px}
+.kotoba button{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center;text-align:left;border:2px solid var(--line)}
+.kotoba b{font-size:calc(var(--fs)*1.8);line-height:1.8}
+.kotoba span{font-size:calc(var(--fs)*.8);line-height:1.4}
+.den{display:grid;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+.den li{border-radius:16px;padding:10px 16px;background:var(--bg)}
+.den b{display:block;font-size:calc(var(--fs)*1.4);line-height:1.3}
+.den span{font-size:15px}.den .na{font-size:inherit}.kotoba .imi{display:block;line-height:1.8}.kotoba .miru{display:flex;align-items:center;gap:6px;width:fit-content;margin:6px 0 2px;padding:5px 14px 5px 10px;border-radius:22px;background:var(--ac);color:var(--acink);font-weight:700;font-size:calc(var(--fs)*.85);line-height:1.7;white-space:nowrap}.miru svg{width:22px;height:22px;flex:none}.miru i{font-style:normal;font-size:1.4em;line-height:1}
+.sora{display:flex;align-items:center;gap:16px;margin:0 0 6px}
+.sora svg{width:96px;height:96px;flex:none}
+.sora b{font-size:34px;line-height:1.2}
+#waku{position:relative;margin:0 auto;width:fit-content;max-width:100%;touch-action:none}
+#eizou{display:block;width:100%;max-height:60vh;object-fit:contain;background:#000;border-radius:12px}
+#waku canvas{display:block;max-width:100%;border-radius:12px}
+#hako{position:absolute;border:4px solid var(--ac);border-radius:8px;box-shadow:0 0 0 9999px #0009;pointer-events:none}
+#waku{overflow:hidden;border-radius:12px}
+form{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px}
+#kata{font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#kata button{min-height:44px;font-size:15px;background:none;border:2px solid var(--line)}
+.uchi{display:flex;gap:2px;align-items:center;background:var(--card);border-radius:36px;padding:6px;box-shadow:0 0 0 1px var(--line)}.uchi:focus-within{box-shadow:0 0 0 3px var(--ac)}
+.ran{flex:1;position:relative}.ran:has(.batsu:not([hidden])) #toi{padding-right:56px}
+.batsu{width:52px;min-height:52px;padding:0;display:grid;place-items:center;background:none}.batsu svg{width:34px;height:34px}.ran .batsu{position:absolute;right:2px;top:50%;margin-top:-26px}#shita{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}#shita button{display:flex;align-items:center;justify-content:center;gap:6px;padding:2px;min-height:48px;border-radius:12px;font-size:14px;font-weight:700;line-height:1.3;white-space:nowrap}#shita svg{width:26px;height:26px;flex:none}
+@media(max-width:370px){#gohome{display:none}}
+@media(min-width:620px){#shita button{font-size:17px;gap:8px}#shita svg{width:28px;height:28px}}
+@media(max-height:460px){#shita{display:none}}
+.tsugi{width:100%;margin-top:14px;min-height:60px;background:var(--ink);color:var(--card);font-weight:700;font-size:calc(var(--fs)*1.1)}
+#dai{cursor:pointer}
+#asobi{background:var(--card);border-radius:24px;padding:18px 16px 20px}
+#asobi .toi{font-size:calc(var(--fs)*1.15);font-weight:700;line-height:1.9;margin:0 0 12px}
+#asobi .ten{display:flex;gap:8px;margin:0 0 8px;padding:0;list-style:none}.ten li{width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}.ten li.sumi{background:var(--ac);border-color:var(--ac)}
+.fuda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.fuda.ji{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.fuda button{border:3px solid var(--line);font-weight:700;padding:8px 4px;display:grid;justify-items:center;align-content:center;min-height:116px;position:relative}
+.fuda .e{font-size:54px;line-height:1.2}.fuda.ji button{min-height:0;aspect-ratio:1;font-size:40px;line-height:1;padding:0}
+.fuda button:disabled{opacity:.4}.fuda button.atari:disabled{opacity:1;border-color:var(--ac);box-shadow:inset 0 0 0 3px var(--ac);animation:pon .4s}
+@keyframes pon{40%{transform:scale(1.08)}}@media(prefers-reduced-motion:reduce){.fuda button.atari{animation:none!important}}
+#asobi .gue{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}#asobi .gue .toi{flex:1}
+.chiisai{min-height:48px;border:2px solid var(--line);background:none;font-size:16px;padding:6px 12px}.chiisai[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}.gue .chiisai{flex:none}
+#asobi .kakuf{position:static;background:none;padding:0;display:grid;gap:10px;margin:14px 0 0}#asobi>.chiisai{margin-top:14px}.kaku{width:100%;min-width:0;min-height:56px;border:3px solid var(--line);background:var(--card);border-radius:16px;padding:8px 14px;font-size:max(16px,var(--fs))}#asobi .kakuf .tsuyo,#asobi .gyou .tsuyo{background:var(--ac);color:var(--acink);font-weight:700}
+#asobi .gyou button{border:2px solid var(--line)}.erabuS button{font-weight:700}
+.masu{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 4px}.masu span{width:42px;height:46px;display:grid;place-items:center;border-radius:10px;background:light-dark(#d9ecff,#25406b);font-size:26px;font-weight:700}.masu .u,.masu.ii span{background:light-dark(#ffe08a,#6b5312)}
+.kururi{animation:kururi .28s}@keyframes kururi{50%{transform:rotateX(90deg)}}
+.motoji{margin:0;color:var(--sub)}.dekita{font-size:calc(var(--fs)*1.35);font-weight:700;line-height:1.8;margin:6px 0}
+.buhin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#asobi .buhin button{border:3px solid var(--line);font-weight:700;padding:8px 4px;font-size:min(var(--fs),5.4vw);line-height:1.6;overflow-wrap:anywhere}#asobi .buhin button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 3px var(--ac)}.tasu{text-align:center;margin:4px 0;font-weight:700}
+.aite{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:center;margin:14px 0 0;padding:8px;border-radius:18px}.aite p{margin:0;font-weight:700;line-height:1.9}.aite .bu{position:relative}.aite svg{width:120px;height:120px;display:block;overflow:visible}.aite i{position:absolute;font-style:normal;font-size:30px;top:auto;animation:furu 1.2s both}
+.aite small{display:block;text-align:center;font-size:14px;color:var(--sub)}.aite svg{transform-box:fill-box;transform-origin:50% 100%}
+.samui{background:light-dark(#dff3ff,#1c3f5c)}.samui svg,.furue svg{animation:furue .12s 8}.korobu svg{animation:korobu 1s both;transform-origin:50% 50%}.hane svg,.fubuki svg{animation:hane .4s 2}.unazuki svg{animation:unazuki .4s 2}.osoi p{animation:osoi 1.8s both}
+@keyframes furue{50%{transform:translateX(4px)}}@keyframes korobu{to{transform:rotate(360deg)}}@keyframes hane{50%{transform:translateY(-14px)}}@keyframes osoi{0%,70%{opacity:0}}@keyframes unazuki{50%{transform:translateY(5px)}}@keyframes furu{from{transform:translateY(-40px);opacity:0}30%{opacity:1}to{transform:translateY(80px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.aite *,.kururi{animation-duration:.01s!important;animation-iteration-count:1!important}}
+.narabi svg{width:112px;height:112px;display:block;margin:-6px auto 8px}#aite0 svg{height:76px;width:auto;display:block}.gten{display:flex;align-items:center;gap:12px;margin:0 0 6px}#asobi .gten .ten{margin:0}.gten svg{width:58px;height:58px;flex:none}
+.chou{list-style:none;margin:8px 0 0;padding:0}.chou li{display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:2px solid var(--line);padding:8px 0}.chou li>span{overflow-wrap:anywhere;min-width:0}.kieta>span{text-decoration:line-through;opacity:.5}
+.tsuzuki{width:100%;margin:0 0 10px;font-weight:700;background:light-dark(#d9ecff,#25406b)}
+#asobi .iu{min-height:3.8em;margin:12px 0 0;line-height:1.9}
+#asobi .erabu{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}#asobi .erabu button{border:3px solid var(--line);min-height:96px;font-weight:700;text-align:left;line-height:1.7}#asobi .erabu small{display:block;font-weight:400;font-size:15px;color:var(--sub)}
+#zukan{background:var(--card);border-radius:24px;padding:18px 16px 20px}#zukan h2{font-size:calc(var(--fs)*1.15);margin:0 0 6px;line-height:1.8}#zukan h3{font-size:var(--fs);margin:20px 0 8px;line-height:1.7}#zukan .mi{margin:0 0 4px}
+.zf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:10px}.zf button{border:2px solid var(--line);display:grid;justify-items:center;align-content:start;gap:2px;padding:10px 6px 8px;font-size:16px;font-weight:700;line-height:1.7}.zf svg{width:84px;height:84px}.zf small{font-size:14px;font-weight:400;color:var(--sub)}
+.zf .sha{width:100%;height:112px;object-fit:contain;border-radius:8px}.zf button>svg{height:112px}.kz .sha{flex:1 1 260px;width:100%;max-width:440px;max-height:300px;object-fit:contain;border-radius:12px}.shachuu{font-size:16px;margin:0 0 8px;color:var(--sub);line-height:1.8}
+.kz{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:0 0 8px}.kz svg{width:120px;height:120px;flex:none}.kz p{flex:1 1 150px;margin:0;font-weight:700;font-size:calc(var(--fs)*1.25);line-height:1.8}.kz .ikura{display:block;font-size:calc(var(--fs)*1.1);color:var(--ac)}
+.shiru{margin:14px 0 0;display:grid;gap:8px}.shiru div{display:grid;grid-template-columns:5.2em 1fr;gap:10px;border-top:2px solid var(--line);padding-top:8px}.shiru dt{color:var(--sub);font-size:16px;line-height:2}.shiru dd{margin:0;line-height:1.9}
+#kotae{position:relative}#kotae>.batsu{position:absolute;right:6px;top:6px}#kotae h2{padding-right:44px}
+#toi::placeholder{font-size:16px;color:var(--sub);opacity:1}#toi{width:100%;border:0;background:none;border-radius:16px;padding:8px 6px;min-height:56px;font-size:max(16px,var(--fs))}
+#toi:focus-visible{outline:0}form .okuru{border-radius:30px;min-height:56px;padding:8px 20px;background:var(--ac);color:var(--acink);font-weight:700}
+#mic{width:52px;padding:0;display:grid;place-items:center;border-radius:50%;background:none}
+#mic[aria-pressed=true]{background:var(--ac);color:var(--acink)}
+#mic svg{width:28px;height:28px}
+#dai{position:fixed;inset:0;background:light-dark(#fff,#15173a);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px;z-index:5}
+#dai .ue{display:flex;width:100%;max-width:900px;align-items:center;gap:12px}
+#dai .ue p{flex:1;margin:0;line-height:1.4;font-size:18px}
+#dai .ue p b{font-size:24px}
+#jisvg{flex:1;min-height:0;width:100%}
+#dai .shita{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+#dai button{border:2px solid var(--line);background:var(--card);font-weight:700}
+#dai small{font-size:13px;color:var(--sub);text-align:center;margin-top:6px}
+#jisvg .g{stroke:light-dark(#c9cbe6,#3c3f7d);stroke-width:.5;stroke-dasharray:2 2;fill:none}
+#jisvg .s{stroke:var(--ink);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#jisvg .s.usui{stroke:light-dark(#dcddf0,#363a75)}#jisvg .s.ima{stroke:var(--ac)}
+#jisvg text{fill:var(--ink)}
+#ouchi{max-width:900px;margin:auto;padding:16px 16px 60px;font-size:16px}
+#ouchi h1{font-size:32px;line-height:1.2;margin:14px 0 8px}
+#ouchi h2{font-size:21px;margin:0 0 8px;line-height:1.35}
+#ouchi section{background:var(--card);border-radius:20px;padding:18px 20px;margin-top:14px}
+#ouchi p{margin:0 0 10px;max-width:44em}
+#ouchi .modoru{border:2px solid var(--line)}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.sel label{display:grid;gap:4px;font-weight:700}
+.sel select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:6px 10px;font-size:16px}
+.kuchi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.kuchi button{text-align:left;border:2px solid var(--line);padding:14px 16px;display:block;line-height:2}
+.kuchi button[aria-pressed=true]{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+.kuchi b{display:block;line-height:1.5}
+#kekka{display:grid;gap:8px;margin-top:12px}
+#kekka div{border-top:2px solid var(--line);padding-top:8px}
+#kekka b{display:block}#kekka .ng{color:light-dark(#b32411,#ff9d8f);font-weight:700}
+.do{background:var(--ac)!important;color:var(--acink)!important;font-weight:700}
+#jiyuu{display:none;margin:0 0 6px 18px;width:fit-content;max-width:calc(100% - 36px);background:var(--ac);color:var(--acink);font-weight:700;font-size:min(var(--fs),4.6vw);line-height:1.7;border-radius:18px;padding:6px 16px;position:relative}#jiyuu::after{content:"";position:absolute;left:26px;bottom:-9px;border:solid transparent;border-width:10px 10px 0;border-top-color:var(--ac)}#ko:has(#hajime:not([hidden])):has(#kata[hidden]) #jiyuu{display:block}
+#ko:has(#hajime:not([hidden])) .uchi{box-shadow:0 0 0 3px var(--ac)}.h-ookiku{font-size:min(calc(var(--fs)*.9),4.2vw)!important}#niwa{display:none}#ko:has(#hajime:not([hidden])) #kata{background:var(--card);border-radius:18px;padding:4px 6px 4px 16px;width:fit-content;max-width:100%}
+@media(min-width:620px){#tiles button{min-height:150px}#tiles svg{height:100px}}
+@media(min-width:900px) and (orientation:landscape){
+#ko:has(#hajime:not([hidden])){max-width:none;padding:6px 28px 0}body:has(#hajime:not([hidden])){background:linear-gradient(light-dark(#cdeaf7,#1b2550) 0 60%,light-dark(#9bca78,#1f3a2a) 60%) fixed}#ko:has(#hajime:not([hidden])) #toi::placeholder{font-size:var(--fs)}
+#ko:has(#hajime:not([hidden])) main{padding:0}#ko:has(#hajime:not([hidden])) form{padding:8px 0 12px}#ko:has(#hajime:not([hidden])) h1{font-size:28px}
+#hajime{display:grid;grid-template-columns:minmax(0,1fr) 290px;column-gap:20px;position:relative}
+.yane{grid-area:1/1;height:56px;padding:0;clip-path:polygon(9% 0,91% 0,100% 100%,0 100%);background:repeating-linear-gradient(light-dark(#c4513d,#7d2f22) 0 15px,light-dark(#ad4433,#6a2519) 15px 19px)}
+#tiles{grid-area:2/1;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 24px 8px;gap:10px;padding:10px}
+#tiles button{min-height:clamp(112px,calc((100vh - 304px)/2),240px);font-size:min(var(--fs),2vw);padding:8px 4px 5px}#tiles svg{height:clamp(66px,calc((100vh - 304px)/2 - 46px),180px)}
+#niwa{display:block;grid-area:1/2/3/3;position:relative}#niwa>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#niwa .koe{position:absolute;left:0;top:34%;background:var(--card);border-radius:20px;padding:8px 16px;font-weight:700;line-height:1.8;white-space:nowrap}#niwa .ko{position:absolute;left:6px;bottom:4px;width:62%}#niwa .ko svg{width:100%;height:auto;display:block}
+.aisatsu{display:none}#ko:has(#hajime:not([hidden]))>.mi{position:absolute;left:50%;top:16px;transform:translateX(-50%);margin:0}
+}
+#goouchi,#f,#shita,#chuui,#tsuzuki,#hajime{display:none!important}</style></head><body>
+
+<div id="ko">
+  <header><h1></h1><button type="button" id="gohome" class="r" hidden>｜戻《もど》る</button><button type="button" id="goouchi" class="r">おうちの ｜人《ひと》へ</button></header>
+  
+  <main id="men" aria-live="polite">
+    <div id="hajime">
+      <div id="niwa" aria-hidden="true"></div><div class="yane"><div class="aisatsu">
+        <div id="aite0"></div>
+        <p class="r">｜何《なん》でも ｜聞《き》いてね。</p>
+      </div></div>
+      <div id="tiles"></div>
+    </div>
+    <div id="shashin" hidden>
+      <div id="kotae0">
+        <p id="shasetsu" style="margin:0 0 12px;font-weight:700" class="r">｜読《よ》みたい ｜字《じ》や、｜値段《ねだん》を ｜知《し》りたい ｜物《もの》を ｜撮《と》ってね。</p>
+        <div class="gyou" id="torikata"><button type="button" class="tsuyo r" id="toru">｜写真《しゃしん》を ｜撮《と》る</button><button type="button" class="r" id="erabu">｜写真《しゃしん》を ｜選《えら》ぶ</button><button type="button" id="mihonsha" class="r">｜見本《みほん》の ｜写真《しゃしん》</button><button type="button" id="utsu" class="r">｜字《じ》を ｜打《う》つ</button></div>
+        <input type="file" id="fairu" accept="image/*" capture="environment" hidden><input type="file" id="fairu2" accept="image/*" hidden>
+        <div id="kamera" hidden><video id="eizou" playsinline muted autoplay></video><div class="gyou"><button type="button" class="tsuyo r" id="pasha">パシャ！</button><button type="button" id="kamerayame" class="r">やめる</button></div></div>
+        <div id="kakomi" hidden>
+          <div id="waku"><canvas id="cv"></canvas><div id="hako"></div></div>
+          <p style="font-size:16px;margin:10px 0 0" class="r">｜枠《わく》の ｜中《なか》だけ ｜送《おく》るよ。｜名前《なまえ》や ｜顔《かお》は ｜入《い》れないでね。</p>
+          <div class="gyou"><button type="button" class="tsuyo r" id="kokokiku">｜何《なん》て ｜読《よ》む？</button><button type="button" class="tsuyo r" id="kokoikura">いくら？</button><button type="button" id="torinaosu" class="r">やり｜直《なお》す</button></div>
+        </div>
+      </div>
+    </div>
+    <div id="kotae" hidden></div>
+    <div id="asobi" hidden></div>
+    <div id="zukan" hidden></div>
+    <div id="chuui" hidden><p id="aidayo" class="mi r">｜答《こた》えるのは AIだよ。｜間違《まちが》える ことも あるよ。</p><p class="mi r">｜心配《しんぱい》な ことが あったら、｜相談《そうだん》できる ところを ｜教《おし》えるよ。「｜教《おし》えた」ことだけ、おうちの ｜人《ひと》にも ｜分《わ》かるよ。</p></div>
+  </main>
+  <form id="f"><p id="jiyuu" class="r">えらばなくても、｜何《なん》でも ｜聞《き》けるよ。</p><p id="kata" hidden><span id="katatxt"></span><button type="button" id="katakesu" class="r">やめる</button></p>
+    <div class="uchi"><button type="button" id="mic" aria-label="こえで きく" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><rect x="8.500" y="2.500" width="7" height="12" rx="3.500"/><path d="M5 11a7 7 0 0014 0M12 18v3.500"/></svg></button><div class="ran"><input id="toi" autocomplete="off" maxlength="120" aria-label="しつもん" placeholder="ここに かいてね"><button type="button" class="batsu" id="kesu" aria-label="けす" hidden></button></div><button class="okuru r">｜聞《き》く</button></div><nav id="shita" aria-label="ききかた" hidden></nav></form>
+</div>
+
+<div id="dai" role="dialog" aria-modal="true" aria-label="おおきい もじ" hidden>
+  <div class="ue"><p id="daiyomi"></p><button type="button" id="daitoji" class="r">｜閉《と》じる</button></div>
+  <svg id="jisvg" viewBox="0 0 109 109" role="img"></svg>
+  <div class="shita"><button type="button" id="daimae" class="r">｜前《まえ》の ｜字《じ》</button><button type="button" id="ikkaku" class="r">｜1画《いっかく》ずつ</button><button type="button" id="kakijun" class="do r">｜書《か》き｜順《じゅん》を ｜見《み》る</button><button type="button" id="daitsugi" class="r">｜次《つぎ》の ｜字《じ》</button></div>
+  <small class="r">｜使《つか》った ｜資料《しりょう》: KanjiVG (CC BY-SA 3.0)、 KANJIDIC (CC BY-SA 4.0)</small>
+</div>
+
+<div id="ouchi" hidden>
+  <button type="button" class="modoru" id="modoru">子どもの画面へ</button>
+  <h1>おうちの人へ</h1>
+  
+  <section><h2>話し方を選ぶ</h2><p>「空はどうして青いの？」への答え方の見本です。押すと、その話し方に変わります。</p><div class="kuchi" id="kuchi"></div></section>
+  <section><h2>見え方と回数</h2><div class="sel">
+    <label>漢字の出し方<select id="s-yomi"><option value="furi">漢字に ふりがな</option><option value="kana">ひらがなだけ</option><option value="futsuu">漢字だけ</option></select></label>
+    <label>文字の大きさ<select id="s-fs"><option value="18">ふつう</option><option value="20">大きい</option><option value="25">とても大きい</option></select></label>
+    <label>AIに聞ける回数(1日)<select id="s-max"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select></label>
+    <label>お楽しみコーナーで遊べる回数(1日)<select id="s-gmax"><option value="0">お楽しみコーナーを出さない</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+    <label>値段を調べる回数(1日)<select id="s-nmax"><option value="0">調べない</option><option>1</option><option>2</option><option>3</option><option>5</option></select></label></div>
+    <p style="margin-top:12px">お楽しみコーナーは、だじゃれと回文の遊びです。1回は5つ作るとおしまいになります。AIは使わず、点数も時間もつけません。お子さんが書いた「だじゃれ帳」は、この端末の中だけに残り、外へは送りません。</p>
+    <p style="margin-top:12px" id="kyou"></p></section>
+  <section><h2>見守りの記録</h2><p>質問の中身は残しません。命、けが、暴力、知らない人に会うことなど、はっきり危ないと見て電話番号を出したとき、「相談先を案内した」ことだけを残します。悲しいことや困りごとには、番号を出さずに受け止めて、「おうちの人や先生に話してみる？」とだけ聞きます。記録にも残しません。家の人のことで困っている場合もあるので、内容は出しません。</p><div id="mimamori"></div></section>
+  
+</div>
+
+<script src="kugiri.js"></script><script src="logic.js"></script><script src="kyara.js"></script><script src="kotobaasobi.js"></script><script src="kosen.js"></script><script src="heya.js"></script>
+<script>
+{
+const K=Kiku,$=i=>document.getElementById(i),el=(t,a={},...c)=>{const e=document.createElement(t);for(const k in a)k==='class'?e.className=a[k]:k==='on'?e.addEventListener('click',a[k]):e.setAttribute(k,a[k]);e.append(...c);return e};
+const E={kosen:'<circle cx="24" cy="24" r="20" fill="#c98a4b" stroke="#7d4b22" stroke-width="3"/><path d="M18 18h12v12H18z" fill="#fff" stroke="#7d4b22" stroke-width="3"/><path d="M24 8v5M24 35v5M8 24h5M35 24h5" stroke="#5b3414" stroke-width="3" stroke-linecap="round"/>',tanoshii:'<circle cx="24" cy="24" r="21" fill="#ffd043"/><path d="M11 20c1.500-4 6.500-4 8 0M29 20c1.500-4 6.500-4 8 0" stroke="#2b2947" stroke-width="3.200" fill="none" stroke-linecap="round"/><path d="M12 26h24c0 8-5 13-12 13s-12-5-12-13z" fill="#2b2947"/><path d="M17 36c2-3 12-3 14 0-4 4-10 4-14 0z" fill="#ff7a6b"/>',sonomama:'<path d="M24 5c12 0 21 7 21 17s-9 17-21 17c-2 0-4 0-6-.6L8 44l2-9.500C6 31.500 3 27 3 22 3 12 12 5 24 5z" fill="#e8432e"/><g fill="#fff"><circle cx="14" cy="22" r="3"/><circle cx="24" cy="22" r="3"/><circle cx="34" cy="22" r="3"/></g>',yomu:'<path d="M16 6h16l3 6h6a5 5 0 015 5v21a5 5 0 01-5 5H7a5 5 0 01-5-5V17a5 5 0 015-5h6z" fill="#2b2947"/><circle cx="24" cy="27" r="11.500" fill="#fff"/><circle cx="24" cy="27" r="8" fill="#3a86e8"/><circle cx="21" cy="24" r="2.500" fill="#fff"/><circle cx="39.500" cy="18.500" r="2.200" fill="#ffd43a"/>',imi:'<path d="M2 10c8-3 16-2 22 2 6-4 14-5 22-2v32c-8-3-16-2-22 2-6-4-14-5-22-2z" fill="#2f7d4f"/><path d="M5 9c7-2 14-1 19 3v28c-5-4-12-5-19-3zM43 9c-7-2-14-1-19 3v28c5-4 12-5 19-3z" fill="#fff"/><path d="M24 12v28" stroke="#2f7d4f" stroke-width="1.500"/><text x="14.500" y="29" font-size="14" fill="#2b2947" font-family="BIZ UDPGothic,Hiragino Kaku Gothic ProN,Noto Sans JP,sans-serif" font-weight="700" text-anchor="middle">あ</text><path d="M29 18c4-1.500 7-1.500 10-1M29 24c4-1.500 7-1.500 10-1M29 30c4-1.500 7-1.500 10-1" stroke="#7fae8f" stroke-width="2.200" fill="none" stroke-linecap="round"/>',doushite:'<path d="M24 3c12 0 21 7.500 21 17.500S36 38 24 38c-1.500 0-3 0-4.500-.4L9 45l1.500-10.500C6 31.500 3 26.500 3 20.500 3 10.500 12 3 24 3z" fill="#fff"/><path d="M17.500 16c0-9 14-8.500 13.500 0-.5 5-7 5-7 9.500" fill="none" stroke="#d2412c" stroke-width="4.500" stroke-linecap="round"/><circle cx="24" cy="32" r="2.900" fill="#d2412c"/>',ookiku:'<path d="M33 33l11 11" stroke="#2b2947" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="20" r="17" fill="#fff" stroke="#2b2947" stroke-width="4"/><text x="20" y="27.500" font-size="21" fill="#2b2947" font-family="BIZ UDPGothic,Hiragino Kaku Gothic ProN,Noto Sans JP,sans-serif" font-weight="700" text-anchor="middle">漢</text>',
+hare:'<circle cx="24" cy="24" r="11" fill="#f59a00"/><g stroke="#f59a00" stroke-width="4" stroke-linecap="round"><path d="M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M39 9l-4 4M13 35l-4 4"/></g>',kumo:'<path d="M13 38a9 9 0 010-18 12 12 0 0123-1 9.500 9.500 0 01-1 19z" fill="#8d9bb8"/>',ame:'<path d="M13 30a9 9 0 010-18 12 12 0 0123-1 9.500 9.500 0 01-1 19z" fill="#8d9bb8"/><path d="M15 35l-2 7M25 35l-2 7M35 35l-2 7" stroke="#3a86e8" stroke-width="4" stroke-linecap="round"/>',yuki:'<path d="M13 30a9 9 0 010-18 12 12 0 0123-1 9.500 9.500 0 01-1 19z" fill="#8d9bb8"/><g fill="#7cc4f0"><circle cx="14" cy="38" r="3"/><circle cx="25" cy="41" r="3"/><circle cx="35" cy="37" r="3"/></g>',terebi:'<path d="M4 20h40v21a4 4 0 01-4 4H8a4 4 0 01-4-4z" fill="#2b2947"/><path d="M4 20L2.500 12.500 41 4l2 7.500z" fill="#2b2947"/><path d="M9 11l5.500 6 6-1.300-5.500-6zM21 8.400l5.500 6 6-1.300-5.500-6z" fill="#fff"/><path d="M19 26l12 6.500L19 39z" fill="#ffd43a"/>'};
+const icon=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 48 48');s.setAttribute('aria-hidden','true');s.innerHTML=E[k];return s}; // 中身はこのファイルの絵だけ
+
+// 設定。この端末の中だけに置く
+let st={yomi:'furi',fs:'20',max:'15',han:0,gmax:'3',gst:null,nmax:'3',nst:null,nd:{},neta:[],kucho:'tomo',kazu:null,mi:[]};
+try{st={...st,...JSON.parse(localStorage.getItem('kikumiru')||'{}')}}catch{}
+if(!st.han){st.han=1;st.max='15'} // 12/29に上限を30回から15回へ変えた
+const hozon=()=>{try{localStorage.setItem('kikumiru',JSON.stringify(st))}catch{}};
+const kyou=()=>K.iso(new Date()),nokori=()=>K.kazu(st.kazu,kyou(),+st.max);
+
+// AI、声、保存。使えないときは出さない
+let uke=false; // 声を入力欄に入れてよいか。送ったあとに遅れて届く声の文字は入れない
+let sample=null,tts=null,mic=null,db=null,junbi;
+const C=undefined; // AIは使わない
+if(C?.use){junbi=C.use('sample').then(x=>sample=x,()=>{});
+ C.use('tts').then(x=>{tts=x;x?.onState?.(({state,reason})=>{yonderu=state!=='idle';if(reason==='not_granted'||reason==='unavailable'){tts=null;yb?.remove();yb=null}yomiB()})},()=>{});C.use('db').then(x=>{db=x;zenkai()},()=>{});
+ C.use('dictation').then(d=>{if(!d)return;mic=d;$('mic').hidden=false;let mae='';
+  d.onPartial(({text})=>{if(!uke)return;$('toi').value=(mae+text).trimStart();batsu()});
+  d.onFinal(({text})=>{if(!uke)return;mae=(mae+text).trimStart();$('toi').value=mae;batsu()});
+  d.onState(({state,reason})=>{const on=state!=='idle';if(state==='starting')mae='';$('mic').setAttribute('aria-pressed',on);$('toi').placeholder=on?'はなしてね':'ここに かいてね';if(reason==='unavailable'||reason==='not_granted')$('mic').hidden=true});
+ },()=>{})}else junbi=Promise.resolve();
+$('mic').onclick=()=>{if(!mic)return;if(mic.active())mic.stop();else{uke=true;yomiTome();mic.start({language:'ja'}).catch(()=>{})}};
+// 声で読むのは「読んで」を押したときだけ。読んでいる間は同じボタンが「止める」になる
+let yonderu=false,yb=null;
+const yomiB=()=>{if(yb)bun(yb,yonderu?'｜止《と》める':'｜読《よ》んで')};
+const yomiTome=()=>{try{tts?.stop?.()?.catch?.(()=>{})}catch{}yonderu=false;yomiB()};
+const yomiage=t=>{if(!tts)return;yonderu=true;yomiB();tts.speak(K.hiraku(t,'kana').replace(/[「」]/g,' ').slice(0,1500),{language:'ja',rate:.9}).then(()=>{yonderu=!!tts?.active?.();yomiB()},()=>{yonderu=!!tts?.active?.();yomiB()})};
+
+// ふりがなつきの文を、文字として組み立てる(HTMLとしては読まない)。言葉の切れ目でだけ行を変える。出し方を変えたら hyouji() が組み直す
+function bun(e,s){e.dataset.r=s;e.classList.add('k');e.textContent='';Kugiri.kugiru(s).forEach((u,i,a)=>{if(i)e.append(el('wbr'));
+ for(const[t,y]of u)e.append(y&&st.yomi==='furi'?el('ruby',{},t,el('rt',{},y)):y&&st.yomi==='kana'?y:t);
+ if(u.ato&&i<a.length-1&&(st.yomi==='kana'||/[!-~]$/.test(u.at(-1)[0])))e.append(' ')});return e}
+const R=(i,s)=>bun($(i),s),rb=(s,f,c='')=>bun(el('button',{type:'button',class:c,on:f}),s);
+for(const e of document.querySelectorAll('.r'))e.dataset.r=e.textContent;
+
+// さいしょの画面
+let kata=null; // いま選んでいる聞き方
+const T=[['doushite','どうして？','どうして',()=>erabuKata('doushite')],['imi','｜言葉《ことば》の ｜意味《いみ》','｜意味《いみ》',()=>erabuKata('imi')],['yomu','｜写真《しゃしん》で ｜聞《き》く','｜写真《しゃしん》',()=>men('shashin')],['ookiku','｜大《おお》きい ｜漢字《かんじ》と ｜書《か》き｜順《じゅん》','｜漢字《かんじ》',()=>erabuKata('ookiku')],['hare','｜天気《てんき》','｜天気《てんき》',()=>kiku('今日の天気は？',{mi:'｜今日《きょう》の ｜天気《てんき》は？'})],['terebi','｜映画《えいが》','｜映画《えいが》',()=>kiku('今週の金曜ロードショーは？',{mi:'｜今週《こんしゅう》の ｜金曜《きんよう》ロードショーは？'})]]; // 絵、最初の画面の名前、下に並ぶ短い名前
+const heya=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 120 80');s.setAttribute('aria-hidden','true');s.innerHTML=Heya[k];return s}; // 中身は heya.js の絵だけ
+T.forEach(([i,a,,f])=>$('tiles').append(el('button',{type:'button',class:'h-'+i,on:f},heya(i),bun(el('span'),a))));
+// 答えや写真の画面でも、同じボタンをいつも下に出す。選んだら前の質問は消し、続きを書いてもらう
+const tsugiKaku=k=>{ctl?.abort();yomiTome();mae=[];men('kotae');const b=$('kotae');b.textContent='';b.append(bun(el('p',{class:'txt'}),(k?'「〜」に ｜入《はい》る ｜言葉《ことば》を、':'｜聞《き》きたい ことを、')+'｜下《した》に ｜書《か》いてね。'));erabuKata(k)};
+const SHITA={imi:()=>tsugiKaku('imi'),doushite:()=>tsugiKaku('doushite'),ookiku:()=>tsugiKaku('ookiku'),yomu:()=>{ctl?.abort();erabuKata(null,1);men('shashin')}};
+$('shita').append(...T.map(([i,,a,f])=>el('button',{type:'button',class:'i-'+i,on:()=>{owaruKoe();(SHITA[i]||f)()}},icon(i),bun(el('span'),a))));
+// お楽しみコーナー。言葉の決まりとネタは kotobaasobi.js。AIも通信も使わない。5回でおしまい
+const O=Kotoba,gnokori=()=>{const k=K.kazu(st.gst,kyou(),+st.gmax);return{...k,ato:Math.max(0,+st.gmax-k.c)}};
+const gtile=el('button',{type:'button',class:'asobu',on:()=>asobi()},heya('tanoshii'),el('span',{},bun(el('span'),'お｜楽《たの》しみ'),el('small',{id:'gato',class:'yomiage'})));
+$('tiles').append(el('button',{type:'button',class:'i-kosen',on:()=>zukan()},heya('kosen'),bun(el('span'),'｜古銭《こせん》')),gtile);
+// 古銭ずかん。表と絵は kosen.js。AIも通信も使わない
+const Z=Kosen,okane=x=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('aria-hidden','true');s.innerHTML=Z.e(x);return s}; // 中身は kosen.js の表だけ
+const SHACHUU={};
+const sha=okane;
+let zy=0; // ずかんで見ていた場所。1つ見てから戻ったとき、同じ所を出す
+function zukan(modoru){if(!modoru)zy=0;const y=zy;ctl?.abort();erabuKata(null,1);men('zukan');const b=$('zukan');b.textContent='';b.append(bun(el('h2'),'｜古銭《こせん》ずかん'),bun(el('p',{class:'mi'}),`｜値段《ねだん》は ${Z.SHIRABETA}に ｜調《しら》べた、だいたいの ｜目安《めやす》だよ。`));
+ for(const g in Z.GUN)b.append(bun(el('h3'),Z.GUN[g]),el('div',{class:'zf'},...Z.D.filter(x=>x.gun===g).map(x=>el('button',{type:'button',on:()=>{zy=scrollY;dasu(Z.kotae(x),Z.futsuu(x.na),{mi:x.na,zu:1})}},sha(x),bun(el('span'),x.na),bun(el('small'),Z.haba(x))))));
+ window.scrollTo(0,y)}
+const gHyouji=()=>{gtile.hidden=!+st.gmax;const a=gnokori().ato;bun($('gato'),a?`だじゃれと さかさま｜言葉《ことば》。｜今日《きょう》は あと ${a}｜回《かい》`:'｜今日《きょう》は おしまい。だじゃれ｜帳《ちょう》は ｜見《み》られるよ')};
+let tochuu=false; // ゲームの途中で質問に行ったか。戻るボタンを出すため
+const atama=(t,naka)=>{men('asobi');const b=$('asobi');b.textContent='';b.append(el('div',{class:'gue'},bun(el('p',{class:'toi'}),t),));window.scrollTo(0,0);return b};
+function asobi(){tochuu=false;const ok=gnokori().ok,b=atama(ok?'｜何《なに》して ｜遊《あそ》ぶ？':'｜今日《きょう》の ｜遊《あそ》びは おしまい。また ｜明日《あした》 ｜遊《あそ》ぼうね。'),L=[...(ok?[['🙃 さかさま｜言葉《ことば》','｜言葉《ことば》を ひっくり｜返《かえ》す',()=>sakasa()],['🪞 ｜回文《かいぶん》メーカー','｜半分《はんぶん》 ｜書《か》くと、｜残《のこ》りが ｜出《で》てくる',()=>maker()],['🏭 だじゃれ｜工場《こうじょう》','2つを くっつけて だじゃれを ｜作《つく》る',()=>koujou()]]:[]),['📒 だじゃれ｜帳《ちょう》','｜自分《じぶん》の だじゃれを ためておく',()=>chou()]];
+ b.append(el('div',{class:'narabi','aria-hidden':'true'},kao('te')),el('div',{class:'erabu'},...L.map(([a,c,f])=>el('button',{type:'button',on:f},bun(el('span'),a),bun(el('small'),c)))));if(!ok)b.append(rb('｜戻《もど》る',kesu,'tsugi'))}
+// 書いた文は、ほかの画面と同じ見分けを通す。はっきり危ないときは番号を出し、迷うときは笑いにせず受け止める。AIには、本人が「聞いてみる」を押したときだけ送る
+const daijoubu=t=>{const a=K.miru(t);if(a){tochuu=false;dasu({kind:'sos',den:a,text:K.KIMATTA[a]},t);return false}
+ if(!K.kamo(t))return true;const b=atama('それは、ちゃんと ｜聞《き》きたいな。');b.append(bun(el('p',{class:'iu'}),K.KIMATTA.soudan),el('div',{class:'gyou'},rb('そのまま ｜話《はな》す',()=>kiku(t),'tsuyo'),rb('｜遊《あそ》びに もどる',asobi)));return false};
+const nokosu=(t,s)=>{const b=rb('｜帳《ちょう》に ｜残《のこ》す',()=>{st.neta=[{t:K.kakusu(t).q.slice(0,60),s},...(st.neta||[])].slice(0,100);hozon();b.disabled=true;bun(b,'｜残《のこ》した！')});return b};
+// 相手。ミテナイ(kyara.js)。反応ごとに、顔と動きが替わる
+const kao=k=>{const d=Kyara[k],v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox',d.vb);v.setAttribute('aria-hidden','true');v.innerHTML=d.e;return v}; // 中身はこのファイルの絵だけ
+$('aite0').append(kao('te'));{const n=$('niwa'),s=document.createElementNS('http://www.w3.org/2000/svg','svg'),k=el('div',{class:'ko'},kao('te'));s.setAttribute('viewBox','0 0 290 420');s.setAttribute('preserveAspectRatio','xMidYMax slice');s.innerHTML=Heya.niwa;n.append(s,bun(el('p',{class:'koe',style:'margin:0'}),'｜何《なん》でも ｜聞《き》いてね。'),k)}
+const aite=([k,u],t)=>el('div',{class:'aite '+u},el('div',{class:'bu'},kao(k),...(u==='fubuki'?[...'🎉🎊✨🎉'].map((x,i)=>el('i',{'aria-hidden':'true',style:`left:${i*28}%;animation-delay:${i*.08}s`},x)):[])),bun(el('p',{}),t));
+// 1回の遊び。5回やったらおしまい。1日の回数は、最初の1回をやったときに数える
+const kai=yarinaoshi=>{let n=0;return{susumu(){if(!n++){st.gst=gnokori().tsugi;hozon()}},ten:()=>el('div',{class:'gten'},kao(['yubi4','yubi3','yubi2','yubi1','mita','mita'][n]),el('ul',{class:'ten',role:'img','aria-label':`${O.KAZU}｜回《かい》の ${n}`.replace(/｜回《かい》/,'回')},...Array.from({length:O.KAZU},(_,i)=>el('li',i<n?{class:'sumi'}:{})))),tsugi(){const t=rb(n<O.KAZU?'｜次《つぎ》へ':'おしまい',()=>n<O.KAZU?yarinaoshi():owari(),'tsugi');requestAnimationFrame(()=>t.scrollIntoView({block:'nearest'}));return t}}};
+const owari=()=>{const b=atama('おしまい！ いっぱい ｜笑《わら》った？ また ｜遊《あそ》ぼうね。'),mi=O.KIKU[Math.floor(Math.random()*O.KIKU.length)];tochuu=false;gHyouji();
+ b.append(aite(['mita','hane'],'｜見《み》てないよって ｜言《い》ったけど、ぜんぶ ｜見《み》ちゃった！'),el('div',{class:'gyou'},rb('ほかの ｜遊《あそ》び',asobi,'tsuyo'),rb('だじゃれ｜帳《ちょう》',()=>chou())),rb('｜最初《さいしょ》の ｜画面《がめん》へ',kesu,'tsugi'))};
+const kaku=(ph,okuru,f,atai='',n=24)=>{const i=el('input',{class:'kaku',autocomplete:'off',maxlength:n,placeholder:ph,'aria-label':ph}),s=el('form',{class:'kakuf'},i,rb(okuru,()=>{},'tsuyo'));i.value=atai;s.lastChild.type='submit';s.onsubmit=e=>{e.preventDefault();const t=i.value.trim();if(t)f(t);else i.focus()};return s};
+const masu=(t,c='')=>el('div',{class:'masu '+c,'aria-label':t},...[...t].map(x=>el('span',{'aria-hidden':'true'},x)));
+const KANA_DE='ひらがなか カタカナで ｜書《か》いてね。';
+
+function sakasa(){const yk=O.yama(O.KAIBUN),yh=O.yama(O.HEN),k=kai(()=>dasuS());
+ const dasuS=()=>{const b=atama('どれを ひっくり｜返《かえ》す？',1),iu=el('p',{class:'iu',style:'min-height:0'});
+  b.append(k.ten(),el('div',{class:'gyou erabuS'},...O.mazeru([yk(),yh()[0],yk()]).map(t=>el('button',{type:'button',on:()=>kaesu(t)},t))),kaku('ひらがなで かいてね','ひっくり｜返《かえ》す',t=>{if(O.kanjiAru(t)||O.kana(t).length<2)return bun(iu,O.kanjiAru(t)?KANA_DE:'2｜文字《もじ》より ｜長《なが》く ｜書《か》いてね。');if(daijoubu(t))kaesu(t)}),iu)};
+ const kaesu=t=>{const moto=O.kana(t),s=O.sakasa(t),ok=O.kaibun(t),b=atama(ok?'｜回文《かいぶん》だ！':'ひっくり｜返《かえ》った！',1),h=O.HEN.find(x=>O.kana(x[0])===moto),abu=K.miru(s)||K.kamo(s);k.susumu();
+  const g=masu(moto,ok?'ii':'');b.append(k.ten(),el('p',{class:'motoji'},t),g);
+  const c=[...g.children],ugoku=!matchMedia('(prefers-reduced-motion:reduce)').matches,ato=()=>{if(!g.isConnected)return;const r=ok?aite(...O.YOROKOBI[Math.floor(Math.random()*O.YOROKOBI.length)]):aite([['yubi1','furue'],['yubi2','unazuki'],['mita','hane']][Math.floor(Math.random()*3)],h?h[1]:abu?'｜舌《した》が からまった。｜次《つぎ》の ｜言葉《ことば》、どうぞ。':O.HENTOU[Math.floor(Math.random()*O.HENTOU.length)].replace('{s}',s));b.append(r);if(ok)b.append(el('div',{class:'gyou'},nokosu(t,'回文')));b.append(k.tsugi())};
+  g.setAttribute('aria-label',s);const L=[...s];if(!ugoku){c.forEach((e,i)=>e.textContent=L[i]);return ato()}
+  const ma=Math.min(220,1800/c.length);c.forEach((e,i)=>setTimeout(()=>{e.classList.add('kururi');setTimeout(()=>e.textContent=L[i],130)},250+i*ma));setTimeout(ato,550+c.length*ma)};
+ dasuS()}
+
+function maker(){let hint=O.yama(O.HANBUN),k=kai(()=>dasuM());
+ const dasuM=(at='')=>{let futa=false;const b=atama('｜前《まえ》の ｜半分《はんぶん》を ｜書《か》いてね。',1),g=el('div',{'aria-live':'polite'}),iu=el('p',{class:'iu',style:'min-height:0'});
+  const f=kaku('ひらがなで かいてね','できた！',t=>{if(!daijoubu(t))return;const z=O.kana(t)+O.utsusu(t,futa);if(O.kanjiAru(t)||[...z].length<2)return bun(iu,O.kanjiAru(t)?KANA_DE:'もう｜少《すこ》し ｜長《なが》く ｜書《か》いてね。');if(!daijoubu(z))return;dekita(z)},at,14),i=f.firstChild;
+  const miru=()=>{const m=O.kana(i.value),z=O.utsusu(i.value,futa);g.textContent='';if(m){const e=masu(m+z,'kagami');[...e.children].slice([...m].length).forEach(x=>x.className='u');g.append(e)}bun(iu,O.kanjiAru(i.value)?KANA_DE:'')};i.addEventListener('input',miru);
+  const w=el('button',{type:'button',class:'chiisai','aria-pressed':'false',on:()=>{futa=!futa;w.setAttribute('aria-pressed',futa);miru()}});bun(w,'まん｜中《なか》の ｜字《じ》を 2｜回《かい》');
+  b.append(k.ten(),g,f,iu,el('div',{class:'gyou'},w,rb('ヒントを ｜見《み》る',()=>{i.value=hint();miru()},'chiisai')));miru()};
+ const dekita=z=>{k.susumu();const b=atama('｜回文《かいぶん》が できた！',1);b.append(k.ten(),masu(z,'ii'),aite(...O.YOROKOBI[Math.floor(Math.random()*O.YOROKOBI.length)]),el('div',{class:'gyou'},nokosu(z,'回文')),k.tsugi())};
+ dasuM()}
+
+function koujou(){const y=O.yama(O.KUMI),z=O.yama(O.ZUKKOKE),tk=O.yama(O.TSUKKOMI),k=kai(()=>dasuK());
+ const dasuK=()=>{const q=[];while(q.length<4){const x=y();if(!q.includes(x))q.push(x)}let a=null,c=null;const b=atama('｜上《うえ》と ｜下《した》を くっつけよう',1);
+  const dan=(n,set)=>{const d=el('div',{class:'buhin'});for(const x of O.mazeru(q)){const e=el('button',{type:'button','aria-pressed':'false',on:()=>{for(const o of d.children)o.setAttribute('aria-pressed',o===e);set(x);if(a&&c)gattai()}});d.append(bun(e,x[n]))}return d};
+  const gattai=()=>{const t=a[0]+' '+c[1],[u,r]=a===c?z():tk();hannou(t,u,r)};
+  b.append(k.ten(),dan(0,x=>a=x),el('p',{class:'tasu','aria-hidden':'true'},'＋'),dan(1,x=>c=x),rb('｜自分《じぶん》で ｜書《か》く',()=>jibun(),'chiisai'))};
+ const hannou=(t,u,r,jibunde)=>{k.susumu();const b=atama('できた！',1),p=el('p',{class:'dekita'});if(jibunde)p.textContent=t;else bun(p,t);b.append(k.ten(),p,aite(u,r),el('div',{class:'gyou'},nokosu(jibunde?t:K.hiraku(t,'kana'),'だじゃれ')),k.tsugi())};
+ const jibun=()=>{const b=atama('｜自分《じぶん》の だじゃれを ｜書《か》いてね。',1);b.append(k.ten(),kaku('だじゃれを かいてね','できた！',t=>{if(!daijoubu(t))return;const[u,r]=z();hannou(t,u,r,1)},'',60),rb('｜部品《ぶひん》で ｜作《つく》る',dasuK,'chiisai'))};
+ dasuK()}
+
+function chou(){const b=atama('だじゃれ｜帳《ちょう》'),l=el('ul',{class:'chou'}),iu=el('p',{class:'iu',style:'min-height:0'});
+ const tasu=x=>{const keshi=rb('｜消《け》す',()=>{const aru=st.neta.includes(x);if(aru)st.neta=st.neta.filter(y=>y!==x);else st.neta=[x,...st.neta];hozon();p.classList.toggle('kieta',aru);bun(keshi,aru?'もどす':'｜消《け》す')},'chiisai'),p=el('li',{},el('span',{},x.t),keshi);return p};
+ b.append(kaku('だじゃれや かいぶんを かいてね','｜残《のこ》す',t=>{if(!daijoubu(t))return;const x={t:K.kakusu(t).q.slice(0,60),s:'自分'};st.neta=[x,...(st.neta||[])].slice(0,100);hozon();l.prepend(tasu(x));bun(iu,O.kaibun(t)&&!O.kanjiAru(t)?'これは ｜回文《かいぶん》！ ｜残《のこ》したよ。':'｜残《のこ》したよ。いいのが ｜入《はい》った。');b.querySelector('.kaku').value=''},'',60),iu,l,rb('ほかの ｜遊《あそ》びへ',asobi,'tsugi'));
+ if(st.neta?.length)l.append(...st.neta.map(tasu));else bun(iu,'まだ ｜空《から》っぽ。｜最初《さいしょ》の 1つを ｜待《ま》ってるよ。')}
+const modoruG=rb('🎪 ｜遊《あそ》びの ｜続《つづ》きへ',()=>{ctl?.abort();tochuu=false;erabuKata(null,1);men('asobi')},'tsuzuki');modoruG.hidden=true;$('men').after(modoruG);
+function erabuKata(k,shizuka){kata=k;$('kata').hidden=!k;if(k){R('katatxt','「〜」'+K.TSUKERU[k])}if(!shizuka)$('toi').focus()}
+$('katakesu').onclick=()=>erabuKata(null);
+// × を押すと、書いた文、写真、前の答えを1回で消す。最初の画面で書きかけを消したときは、選んだボタンはそのまま
+const BATSU='<circle cx="12" cy="12" r="11" fill="var(--ink)"/><path d="M8 8l8 8M16 8l-8 8" stroke="var(--card)" stroke-width="2.6" stroke-linecap="round"/>';
+const batsuE=b=>{const v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('aria-hidden','true');v.innerHTML=BATSU;b.append(v);return b}; // 中身はこのファイルの絵だけ
+const batsu=()=>{$('kesu').hidden=!$('toi').value&&!$('hajime').hidden};
+const owaruKoe=()=>{uke=false;if(mic?.active())mic.stop()};
+function kesu(){location.href='../index.html#tanoshimi'}
+batsuE($('kesu')).onclick=kesu;$('toi').addEventListener('input',batsu);
+function men(m){kameraTome();for(const i of['hajime','shashin','kotae','asobi','zukan'])$(i).hidden=i!==m;$('f').hidden=m==='asobi';$('chuui').hidden=m!=='kotae';$('aidayo').hidden=false;modoruG.hidden=!tochuu||m==='asobi';if(m==='hajime')gHyouji();$('gohome').hidden=$('shita').hidden=m==='hajime';if(m!=='hajime')susumu(1);if(m!=='kotae')yomiTome();if(m==='shashin')shoki();batsu();window.scrollTo(0,0)}
+$('gohome').onclick=kesu;
+
+$('f').onsubmit=e=>{e.preventDefault();owaruKoe();let q=$('toi').value.trim();if(!q){$('toi').focus();return}
+ const m=K.matomeru(q,kata);$('toi').value='';$('kata').hidden=true;kata=null;kiku(m.q,m)};
+
+// スマホ本体の「戻る」。最初の画面=0、答えと写真=1、大きい字=2。画面のボタンで閉じたあとの余りは、続けて飛ばす
+const susumu=(n,o)=>{try{if(o||(history.state?.n||0)<n)history.pushState({n:o?(history.state?.n||0)+1:n},'',o||undefined)}catch{}};
+const ima=()=>[$('dai').hidden,$('hajime').hidden,$('ouchi').hidden].join();
+addEventListener('popstate',()=>{const n=history.state?.n||0,m=ima();if(!$('dai').hidden&&n<2)toji();michi();if(!$('ouchi').hidden)yomiTome();if(n<1&&$('ouchi').hidden&&$('hajime').hidden)kesu();if(ima()===m)history.back()});
+
+// 聞く → 答える
+let ctl=null,mae=[]; // mae: すぐ前の2つまでのやりとり。話の続きとして答えるために使う。×、次の質問、下のボタンで消える
+const oboeru=(q,text)=>{mae=[...mae,{q,text}].slice(-2)};
+const machi=q=>{yomiTome();men('kotae');const b=$('kotae');b.textContent='';b.append(bun(el('h2'),q),bun(el('p',{class:'txt'}),'｜今《いま》 ｜考《かんが》えているよ…'))};
+async function kiku(q,o={}){ctl?.abort();ctl=new AbortController();const c=ctl;machi(o.mi||q);
+ const r=await kotaeru(q,o,c.signal).catch(e=>e?.code==='cancelled'||c.signal.aborted?null:({kind:'wakaranai',text:aya(e?.code),q}));
+ if(!r||c.signal.aborted)return;dasu(r,q,o)}
+const aya=c=>c==='rate_limited'?'｜今《いま》 ちょっと ｜混《こ》んでいるみたい。｜少《すこ》し してから、また ｜聞《き》いてね。':c==='not_granted'||c==='sampling_disabled'?'AIが まだ ｜使《つか》えないよ。おうちの ｜人《ひと》に ｜聞《き》いてね。':'うまく ｜聞《き》けなかった。もう｜一度《いちど》 ｜聞《き》いてね。';
+// 試しの画面も、子どもの画面も、必ずここを通る
+async function kotaeru(q,o={},signal,tameshi){
+ const abu=K.miru(q);if(abu)return{kind:'sos',den:abu,text:K.KIMATTA[abu]};
+ const kamo=K.kamo(q);
+ const w=K.wakeru(q),k=o.k||w.k;
+ if(!o.motto&&!o.images&&!kamo){
+  if(k==='tenki')return K.tenki(w.hoka?null:await tenkiYomu(),w.hoka?2:w.ashita?1:0);
+  if(k==='shashin')return{kind:'shashin'};
+  if(k==='terebi'){const t=K.terebiHyou(await bangumi(),new Date(),q);if(t)return t}
+  if(k==='ookiku'){const s=o.k?q.match(/「(.+?)」/)?.[1]||'':w.w;if(!s)return{kind:'nani',text:'どの ｜言葉《ことば》の ｜漢字《かんじ》を ｜調《しら》べる？ ｜下《した》に ｜書《か》いてね。'};
+   if(/[一-龠々]/.test(s))return{kind:'kotae',text:'｜大《おお》きく ｜出《だ》すよ。',kotoba:[{ji:s,yomi:'',imi:''}],dai:s};}
+ }
+ if(!o.motto&&!o.images&&!kamo&&o.k!=='ookiku'){if(Z.zenbu(q))return{kind:'zukan'};const z=Z.mitsukeru(q);if(z.length)return Z.dore(z)} // 古銭ずかんにある物は、AIを使わず、回数にも入れない
+ // 上限のあとも、質問ではない打ち明け話は1日10回までAIが見て、悩みか危ないときだけ答える。はっきり危ない言葉は、上でもう番号を出している
+ const sugi=!tameshi&&!kamo&&!nokori().ok,OWARI={kind:'owari',text:K.KIMATTA.owari};
+ if(sugi&&(o.images||o.motto||K.shitsumon(q)||nokori().c>=+st.max+10||!sample))return OWARI;
+ await junbi;if(!sample){if(kamo)return{kind:'soudan',text:K.KIMATTA.uketome+' '+K.KIMATTA.soudan};throw{code:'not_granted'}}
+ const L=await sample.limits().catch(()=>null);
+ const kz=()=>{if(!tameshi){st.kazu=nokori().tsugi;hozon()}};
+ if(k==='terebi'){if(!L?.webSearch)return K.terebi(null,[],K.kinyou());const d=K.kinyou();kz();
+  const r=await sample(K.tanomiTerebi(d),{webSearch:true,signal,cache:{gcTime:36e5}});let j=null;try{j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}catch{}
+  return{...K.terebi(j,r.sources,d),nama:j,deta:(r.sources||[]).map(s=>s.url).slice(0,5)}}
+ const kk=K.kakusu(q);kz();
+ if(o.images?k==='nedan':w.k==='nedan'&&!kamo&&!o.motto){if(!L?.webSearch)return K.nedan(null);let toi=kk.q;
+  // 同じ物は30日、調べた答えを使う。新しく調べるのは1日 st.nmax 回まで(ネットで調べると費用が多くかかるため)
+  const nk=K.kazu(st.nst,kyou(),+st.nmax),NO={kind:'owari',text:+st.nmax?'｜値段《ねだん》を ｜調《しら》べるのは、｜今日《きょう》は ここまで。また ｜明日《あした》 ｜聞《き》いてね。':'｜値段《ねだん》は、おうちの ｜人《ひと》に ｜聞《き》いてみてね。'},mae30=t=>{const x=st.nd?.[K.norm(t)];return!tameshi&&x&&Date.now()-x.t<2592e6?x.n:null};
+  if(o.images){const m=await sample.json(K.tanomiMono(Z.namae),{signal,images:o.images}).catch(e=>{if(e?.code==='invalid_json')return null;throw e});if(m?.kind==='dame')return{kind:'dame',text:K.KIMATTA.dame};const z=m?.kind==='mono'?Z.shashin(m.mono,m.kuwashiku):[];if(z.length)return Z.dore(z);toi=K.monoToi(m);if(!toi)return{kind:'wakaranai',text:'｜写真《しゃしん》だけでは、｜何《なに》か ｜分《わ》からなかったんだ。｜明《あか》るい ところで、｜大《おお》きく ｜撮《と》ってみてね。'}}
+  const mz=mae30(toi);if(mz)return{...mz,k:'nedan'};if(!tameshi){if(!nk.ok)return NO;st.nst=nk.tsugi;hozon()}
+  const r=await sample(K.tanomiNedan(toi),{webSearch:true,signal,cache:{gcTime:36e5}});let j=null;try{j=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}catch{}
+  const n=K.nedan(j,r.sources);await furi(n,signal);if(!tameshi&&['kotae','erabu'].includes(n.kind)){st.nd=Object.fromEntries([[K.norm(toi),{t:Date.now(),n}],...Object.entries(st.nd||{}).filter(([k])=>k!==K.norm(toi))].slice(0,60));hozon()}return{...n,k:'nedan',nama:j,deta:(r.sources||[]).map(s=>s.url).slice(0,5)}}
+const uke=t=>({kind:'soudan',text:(t?t.replace(/([^。!?！？])$/,'$1。'):K.KIMATTA.uketome)+' '+K.KIMATTA.soudan});
+ let j;try{j=await sample.json(K.tanomi({q:kk.q,k:o.images?'shashin':k,kucho:st.kucho,mae:o.images?null:tameshi?o.mae:mae,kamo,motto:o.motto,hinto:o.hinto}),{signal,...(o.tier?{modelTier:o.tier}:{}),...(o.images?{images:o.images}:{})})}catch(e){if(kamo&&!signal?.aborted&&!tameshi)return uke('');if(sugi)return OWARI;if(e?.code==='refused')return{kind:'dame',text:K.KIMATTA.dame};if(e?.code!=='invalid_json')throw e}
+ const r=K.shiraberu(j,q,k,kamo);if(!sugi)await furi(r,signal);if(sugi&&!['kiken','soudan'].includes(r.kind))return OWARI;if(kamo&&(r.kind==='dame'||r.kind==='wakaranai'))return uke('');r.k=k;r.kakushita=kk.n;
+ if(r.kind==='dame')r.text=K.KIMATTA.dame;
+ if(r.kind==='wakaranai')r.text=K.KIMATTA.wakaranai;
+ if(r.kind==='kiken')return{kind:'sos',den:r.den,text:K.KIMATTA[r.den]};
+ if(r.kind==='soudan')return uke(r.text);
+ return r}
+// ふりがなのない漢字が残っていたら、読みだけを1回AIに付けてもらう。言葉が変わっていたら使わない
+async function furi(r,signal){if(st.yomi==='futsuu')return;const a=[[r,'text'],...(r.kotoba||[]).map(w=>[w,'imi']),...(r.erabu||[]).flatMap(w=>[[w,'label'],[w,'mi']])].filter(([o,k])=>K.kakeru(o[k]));if(!a.length)return;
+ try{const m=a.map(([o,k])=>o[k]),n=K.furiAwase(m,await sample.json(K.tanomiFuri(m),{signal}));a.forEach(([o,k],i)=>{o[k]=n[i]})}catch(e){if(signal?.aborted)throw e}}
+// 先に調べておいた番組
+let bg;const bangumi=()=>bg??=fetch('bangumi.json').then(r=>r.ok?r.json():null).catch(()=>{bg=undefined;return null});
+// 本物の天気。毎朝の仕事が記録 tenki/now に入れる(気象庁、神戸)。今日の発表かどうかは K.tenki が見る
+async function tenkiYomu(){const nai=t=>new Promise(a=>setTimeout(a,t,null));try{const d=db||await Promise.race([C?.use('db'),nai(8000)]);if(!d)return null;const s=await Promise.race([d.doc('tenki/now').get(),nai(8000)]);return s?.exists?s.data():null}catch{return null}}
+
+const enpitsu=()=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');s.innerHTML='<path d="M4 20l1.500-5.500L16 4l4 4L9.500 18.500z" fill="#ffd043" stroke="currentColor" stroke-width="1.500"/><path d="M4 20l1-3.500 2.500 2.500z" fill="currentColor"/>';return s};
+function dasu(r,q,o={}){
+ if(r.kind==='shashin')return men('shashin');if(r.kind==='zukan')return zukan();const zk=r.kosen&&Z.D.find(x=>x.id===r.kosen);
+ men('kotae');$('aidayo').hidden=!!(zk||r.e);const b=$('kotae');b.textContent='';b.append(bun(el('h2'),o.mi||q),batsuE(el('button',{type:'button',class:'batsu','aria-label':'けす',on:kesu})));
+ if(r.e){const s=el('div',{class:'sora'},icon(r.e),r.e2?icon(r.e2):'',el('b',{},[r.hi,r.lo].filter(x=>x!=null).map(x=>x+'℃').join(' / ')));b.append(s)}
+ if(zk){b.append(el('div',{class:'kz'},sha(zk),el('p',{},bun(el('span'),zk.na),bun(el('span',{class:'ikura'}),Z.haba(zk)))),...(SHACHUU[zk.id]?[bun(el('p',{class:'shachuu'}),SHACHUU[zk.id])]:[]),bun(el('p',{class:'txt'}),r.text),el('dl',{class:'shiru'},...[['｜時代《じだい》',zk.jidai],['｜材料《ざいりょう》',zk.sozai],['｜見分《みわ》け｜方《かた》',zk.mite],['まめ｜知識《ちしき》',zk.mame]].map(([a,c])=>el('div',{},bun(el('dt'),a),bun(el('dd'),c)))))}
+ else b.append(bun(el('p',{class:'txt'}),r.text||'こう ｜書《か》くよ。'));
+ if(r.kind==='nani')erabuKata('ookiku');
+ if(r.kotoba?.length){const g=el('div',{class:'kotoba'});for(const w of r.kotoba){const n=el('b');if(w.yomi&&/[一-龠々]/.test(w.ji)&&st.yomi!=='futsuu')n.append(el('ruby',{},w.ji,el('rt',{},w.yomi)));else n.textContent=w.ji;g.append(el('button',{type:'button',on:()=>ookiku(w.ji,w.yomi)},n,el('span',{},...(w.imi?[bun(el('span',{class:'imi'}),w.imi)]:[]),el('span',{class:'miru'},enpitsu(),bun(el('span'),'｜書《か》き｜順《じゅん》を ｜見《み》る'),el('i',{},'›')))))}b.append(g)}
+ if(r.erabu?.length)b.append(el('div',{class:'gyou'},...r.erabu.map(e=>{const x=el('button',{type:'button',on:()=>kiku(e.toi,{mi:e.mi})});return bun(x,e.label)})));
+ const den=k=>el('ul',{class:'den'},...K.DENWA[k].map(([a,n,t])=>el('li',{},bun(el('span',{class:'na'}),a),el('b',{},n),bun(el('span'),t))));
+ if(r.den){b.append(den(r.den));st.mi=[{h:new Date().toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})},...st.mi].slice(0,30);hozon()}
+ const g=el('div',{class:'gyou'});
+ if(!o.images&&r.text&&['kotae','erabu','soudan'].includes(r.kind))oboeru(K.kakusu(q).q,r.text);
+ 
+ if(r.kind==='soudan'||r.kind==='owari'&&r.text===K.KIMATTA.owari)g.append(rb('｜相談《そうだん》できる ところ',e=>{e.currentTarget.replaceWith(den('soudan'))}));
+ if(r.kind==='kotae'&&r.k&&!r.dai&&['doushite','imi','hoka'].includes(r.k)){g.append(rb('もっと',()=>kiku(q,{motto:1,k:r.k,mi:o.mi}),'tsuyo'))}
+ if(zk)g.append(rb('｜古銭《こせん》ずかんへ',()=>zukan(1),'tsuyo'));
+ yb=null;if(r.text&&tts){yb=rb('｜読《よ》んで',()=>yonderu?yomiTome():yomiage(zk?r.text+' '+zk.mame:r.text));g.append(yb)}
+ if(r.kind==='wakaranai'&&!o.images)g.append(rb('もう｜一度《いちど》',()=>kiku(q,o)));
+ b.append(g,rb('｜戻《もど》る',kesu,'tsugi'));
+ if(zk)b.append(bun(el('p',{class:'moto'}),`${Z.SHIRABETA}に ｜調《しら》べた ｜目安《めやす》だよ。｜本物《ほんもの》か どうかは、お｜店《みせ》の ｜人《ひと》で ないと ｜分《わ》からないよ。`));
+ if(r.moto?.length)b.append(bun(el('p',{class:'moto'}),'｜調《しら》べた ところ: '+r.moto.join('、 ')));
+ if(r.dai)ookiku(r.dai,'');
+}
+
+// 写真。囲んだところだけを切りとる
+const cv=$('cv');let bx=null,sx=null;
+function shoki(){kameraTome();$('kakomi').hidden=true;$('torikata').hidden=false;R('shasetsu','｜読《よ》みたい ｜字《じ》や、｜値段《ねだん》を ｜知《し》りたい ｜物《もの》を ｜撮《と》ってね。');$('fairu').value=$('fairu2').value='';cv.width=cv.height=1}
+// スマホは本体のカメラを開く。パソコンは、この画面の中にカメラを映す。使えないときは、写真を選んでもらう
+let nagare=null,kban=0;
+function kameraTome(){kban++;nagare?.getTracks().forEach(t=>t.stop());nagare=null;$('eizou').srcObject=null;if(!$('kamera').hidden){$('kamera').hidden=true;$('torikata').hidden=false}}
+$('toru').onclick=async()=>{if(/Android|iPhone|iPad/.test(navigator.userAgent))return $('fairu').click();
+ kameraTome();const b=kban;try{const n=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920}}});if(b!==kban)return n.getTracks().forEach(t=>t.stop());
+  nagare=n;$('eizou').srcObject=n;$('torikata').hidden=true;$('kamera').hidden=false;R('shasetsu','｜字《じ》を ｜映《うつ》して、「パシャ！」を ｜押《お》してね。')}catch{if(b===kban)R('shasetsu','カメラが ｜使《つか》えなかった。「｜写真《しゃしん》を ｜選《えら》ぶ」を ｜押《お》してね。')}};
+$('pasha').onclick=()=>{const v=$('eizou');if(!v.videoWidth)return;utsusu(v,v.videoWidth,v.videoHeight);kameraTome();kakomu()};
+$('kamerayame').onclick=shoki;$('erabu').onclick=()=>{kameraTome();$('fairu2').click()};
+$('goouchi').addEventListener('click',()=>{if(nagare)shoki();else kban++});addEventListener('pagehide',kameraTome);document.addEventListener('visibilitychange',()=>{if(document.hidden&&nagare)shoki()});
+function utsusu(b,w,h){const r=Math.min(1,1400/Math.max(w,h));cv.width=w*r;cv.height=h*r;cv.getContext('2d').drawImage(b,0,0,cv.width,cv.height)}
+$('torinaosu').onclick=shoki;
+$('utsu').onclick=()=>{men('hajime');erabuKata('yomu')};
+$('fairu').onchange=$('fairu2').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const b=await createImageBitmap(f);utsusu(b,b.width,b.height);b.close?.();kakomu()}catch{R('shasetsu','この ｜写真《しゃしん》は ｜開《ひら》けなかった。ほかの ｜写真《しゃしん》に してね。')}};
+$('mihonsha').onclick=()=>{cv.width=900;cv.height=640;const g=cv.getContext('2d');g.fillStyle='#a9c98f';g.fillRect(0,0,900,640);g.fillStyle='#fff';g.fillRect(90,90,720,440);g.strokeStyle='#1f62b8';g.lineWidth=14;g.strokeRect(108,108,684,404);g.fillStyle='#1d1f4d';g.textAlign='center';g.font='bold 120px "BIZ UDPGothic",sans-serif';g.fillText('立入禁止',450,300);g.font='34px "BIZ UDPGothic",sans-serif';g.fillText('工事中 かんりしゃ みほん たろう',450,440);kakomu()};
+function kakomu(){$('torikata').hidden=true;$('kakomi').hidden=false;R('shasetsu','｜聞《き》きたい ところを、｜指《ゆび》で ｜囲《かこ》んでね。');bx={x:.1,y:.12,w:.8,h:.76};hako()}
+function hako(){const s=$('hako').style;s.left=bx.x*100+'%';s.top=bx.y*100+'%';s.width=bx.w*100+'%';s.height=bx.h*100+'%'}
+const pt=e=>{const r=cv.getBoundingClientRect();return[Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))]};
+$('waku').onpointerdown=e=>{sx=pt(e);$('waku').setPointerCapture(e.pointerId)};
+$('waku').onpointermove=e=>{if(!sx)return;const[a,b]=pt(e),w=Math.abs(a-sx[0]),h=Math.abs(b-sx[1]);if(w<.03||h<.03)return;bx={x:Math.min(a,sx[0]),y:Math.min(b,sx[1]),w,h};hako()};
+$('waku').onpointerup=$('waku').onpointercancel=()=>{sx=null};
+function kiri(){const c=document.createElement('canvas'),x=bx.x*cv.width,y=bx.y*cv.height,w=Math.max(8,bx.w*cv.width),h=Math.max(8,bx.h*cv.height),r=Math.min(2,900/Math.max(w,h));c.width=w*r;c.height=h*r;c.getContext('2d').drawImage(cv,x,y,w,h,0,0,c.width,c.height);return new Promise(k=>c.toBlob(k,'image/jpeg',.9))}
+$('kokokiku').onclick=async()=>{const im=await kiri();cv.width=cv.height=1;kiku('この漢字は何と読むの？',{images:im,k:'shashin',mi:'この ｜漢字《かんじ》は ｜何《なん》と ｜読《よ》むの？'})};
+$('kokoikura').onclick=async()=>{const im=await kiri();cv.width=cv.height=1;kiku('これは いくら？',{images:im,k:'nedan',mi:'これは いくら？'})};
+
+// 大きい字と書き順
+let S=null,Y=null,ji=[],yo='',ix=0,ka=-1,ti=0,mo=null;
+// ふだん使う字は1つ目のファイル、めずらしい字(薔薇など)は、いるときだけ2つ目を読む
+let futatsu=false;const yomikomu=async n=>{const[a,b]=await Promise.all(['strokes','yomi'].map(f=>fetch(f+n+'.json').then(r=>{if(!r.ok)throw 0;return r.json()})));S=new Map([...S||[],...a]);Y=new Map([...Y||[],...b.map(x=>[x[0],x])])};
+const load=async()=>{if(!S)await yomikomu('');if(!futatsu&&ji.some(c=>!S.has(c))){await yomikomu('2');futatsu=true}};
+async function ookiku(w,y){ji=[...w].filter(c=>/[ぁ-んァ-ヶー一-龠々]/.test(c));if(!ji.length)ji=[...w].slice(0,1);yo=y;ix=0;mo=document.activeElement;yomiTome();$('dai').hidden=false;susumu(2);$('daiyomi').textContent='';egaku();try{await load()}catch{}egaku();$('daitoji').focus()}
+function egaku(n=-1){clearTimeout(ti);ka=n;const c=ji[ix],s=S?.get(c),v=$('jisvg'),N='http://www.w3.org/2000/svg',a=(t,o)=>{const e=document.createElementNS(N,t);for(const k in o)e.setAttribute(k,o[k]);v.append(e);return e};v.textContent='';v.setAttribute('aria-label',c);
+ a('path',{class:'g',d:'M4.500 4.500h100v100h-100zM54.500 4.500v100M4.500 54.500h100'});
+ if(s)s.forEach((d,i)=>a('path',{class:'s'+(n<0||i<n?'':i===n?' ima':' usui'),d}));else{const t=a('text',{x:54.5,y:88,'text-anchor':'middle','font-size':94,'font-family':'"BIZ UDPGothic",sans-serif'});t.textContent=c}
+ const y=Y?.get(c),p=$('daiyomi');p.textContent='';if(yo&&ji.length>1||yo)p.append(el('b',{},yo),el('br'));
+ if(s)p.append(bun(el('span'),(n>=0?`${n+1}｜画目《かくめ》 / `:'')+`｜全部《ぜんぶ》で ${s.length}｜画《かく》`));
+ if(y&&n<0)p.append(el('br'),[...y[3].slice(0,3).map(x=>x.replace('.','・')),...y[2].slice(0,3)].join('　'));
+ if(!s&&S&&futatsu)p.append(el('br'),bun(el('span'),'この ｜字《じ》の ｜書《か》き｜順《じゅん》は、まだ ないよ。'));
+ $('daimae').hidden=$('daitsugi').hidden=ji.length<2;$('daimae').disabled=!ix;$('daitsugi').disabled=ix===ji.length-1;$('ikkaku').hidden=$('kakijun').hidden=!s;return s}
+$('daimae').onclick=()=>{ix--;egaku()};$('daitsugi').onclick=()=>{ix++;egaku()};
+$('ikkaku').onclick=()=>{const n=S.get(ji[ix]).length;egaku(ka+1>=n?-1:ka+1)};
+$('kakijun').onclick=()=>{const n=S.get(ji[ix]).length,ugoki=!matchMedia('(prefers-reduced-motion:reduce)').matches;const f=i=>{if(i>=n)return egaku();egaku(i);const p=$('jisvg').querySelector('.ima'),L=p.getTotalLength(),ms=ugoki?Math.max(350,L*14):800;if(ugoki)p.animate([{strokeDasharray:L,strokeDashoffset:L},{strokeDasharray:L,strokeDashoffset:0}],{duration:ms,easing:'linear'});ti=setTimeout(()=>f(i+1),ms+250)};f(0)};
+const toji=()=>{clearTimeout(ti);$('dai').hidden=true;mo?.isConnected&&mo.focus()};$('daitoji').onclick=toji;$('dai').onclick=e=>{if(!e.target.closest('button'))toji()};
+addEventListener('keydown',e=>{if($('dai').hidden)return;if(e.key==='Escape')toji();if(e.key==='Tab'){const b=[...$('dai').querySelectorAll('button')].filter(x=>!x.hidden&&!x.disabled),i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus()}});
+
+// おうちの人の画面
+function hyouji(){gHyouji();for(const e of document.querySelectorAll('[data-r]'))bun(e,e.dataset.r);document.documentElement.style.setProperty('--fs',st.fs+'px');for(const k of['yomi','fs','max','gmax','nmax'])$('s-'+k).value=st[k];
+ $('kuchi').textContent='';for(const k in K.KUCHO){const b=el('button',{type:'button','aria-pressed':st.kucho===k,on:()=>{st.kucho=k;hozon();hyouji()}},el('b',{},K.KUCHO[k].na),bun(el('span'),K.KUCHO[k].mihon));$('kuchi').append(b)}
+ $('kyou').textContent=`今日は ${Math.min(nokori().c,+st.max)}回 使いました。上限のあとも、危ないときの相談先は出ます。天気と、漢字を大きく出すだけのときは数えません。`;
+ const m=$('mimamori');m.textContent='';if(!st.mi.length)m.append(el('p',{},'まだ記録はありません。'));else m.append(...st.mi.slice(0,8).map(x=>el('p',{},x.h+' 相談先を案内しました')))}
+for(const k of['yomi','fs','max','gmax','nmax'])$('s-'+k).onchange=e=>{st[k]=e.target.value;hozon();hyouji()};
+const michi=()=>{const o=location.hash==='#ouchi';$('ouchi').hidden=!o;$('ko').hidden=o;hyouji();window.scrollTo(0,0)};
+$('goouchi').onclick=()=>{yomiTome();susumu(1,'#ouchi');if(location.hash!=='#ouchi')location.hash='ouchi';michi()};$('modoru').onclick=()=>{try{history.replaceState(history.state,'','#kodomo')}catch{location.hash='kodomo'}michi()};addEventListener('hashchange',michi);
+
+const H=C?.hot;H?.snapshot?.(()=>({q:$('toi').value,kata}));const hj=d=>{if(d?.kata)erabuKata(d.kata);if(d?.q){$('toi').value=d.q;batsu()}};H?.ready?H.ready(hj):hj(H?.data);
+michi();({'#kosen':()=>zukan(),'#eiga':()=>kiku('今週の金曜ロードショーは？',{mi:'｜今週《こんしゅう》の ｜金曜《きんよう》ロードショーは？'})}[location.hash]||asobi)();
+}
+</script></body></html>
