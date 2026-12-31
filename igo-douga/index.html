@@ -54,6 +54,10 @@ rt{font-size:.52em;font-weight:400}
 #live img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
 #live b{display:block;font-size:20px;line-height:1.8}#live small{font-size:16px;line-height:1.7;color:var(--sub)}
 #live.on{background:#b3261e;color:#fff;cursor:pointer}#live.on small{color:#fff}
+.cell{position:relative;display:flex;min-width:0}.cell>button:first-child{flex:1;min-width:0}
+.shelf .cell .hosi{position:absolute;top:8px;right:8px;display:block;width:60px;height:60px;padding:0;border-radius:50%;border:3px solid #c98a00;background:#fff;color:#8a5a00;font-size:32px;line-height:50px;text-align:center}
+.shelf .cell .hosi[aria-pressed=true]{background:#ffd34d;color:#5c3a00}
+#sirase{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:5;background:#1d2b28;color:#fff;border-radius:30px;padding:8px 28px;font-size:20px;font-weight:700;line-height:1.9;pointer-events:none}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -64,6 +68,7 @@ rt{font-size:.52em;font-weight:400}
 </div>
 <div id="home"><div id="top3"></div><div id="shelves"></div></div>
 <div id="find" hidden></div>
+<div id="sirase" role="status" hidden></div>
 <div id="watch" hidden>
   <div id="stage"></div>
   <button type="button" id="star" aria-pressed="false" hidden></button>
@@ -140,18 +145,37 @@ const PICK = "見《み》たい絵《え》をおしてね";
 const NG = "どうががひらけないよ。おうちの人《ひと》に見《み》せてね";
 $("more").innerHTML = ruby("もっと見《み》る");
 
-SHELVES.forEach(s => {
-  const box = document.createElement("section"), h = document.createElement("h2"), g = document.createElement("div");
-  box.className = "shelf " + s.cls; h.innerHTML = ruby(s.name);
-  s.items.forEach(c => {
-    const b = document.createElement("button"); b.type = "button";
-    b.innerHTML = '<img class="big" alt="" src="' + pic(E[c.key][0]) + '"><span class="who"><img class="face" alt="" src="' + face(c.key) + '"><span><b>' + ruby(c.name) + "</b><small>" + ruby(c.what) + "</small></span></span>";
-    b.querySelectorAll("img").forEach(m => { m.onerror = () => { m.style.visibility = "hidden"; }; });
-    b.onclick = () => { location.hash = c.key; };
-    g.append(b);
+const CHFAV = "igo-douga-suki-ch";
+const sukiCh = () => { try { return JSON.parse(localStorage.getItem(CHFAV)) || []; } catch (e) { return []; } };
+/* ☆。おすと、いちばん上の「お気に入り」へ移る。もう一度おすと、もとの場所へ戻る */
+let kieru = 0;
+function hosi(on, name, press){
+  const b = document.createElement("button"); b.type = "button"; b.className = "hosi"; b.textContent = on ? "★" : "☆";
+  b.setAttribute("aria-pressed", String(on)); b.setAttribute("aria-label", plain(name) + "を、お気に入りに入れる");
+  b.onclick = () => {
+    press(); const n = $("sirase"); n.innerHTML = ruby(on ? "お気《き》に入《い》りから出《だ》したよ" : "お気《き》に入《い》りに入《い》れたよ。いちばん上《うえ》にあるよ"); n.hidden = false;
+    clearTimeout(kieru); kieru = setTimeout(() => { n.hidden = true; }, 2600);
+    if ($("home").hidden){ const now = !on; b.replaceWith(hosi(now, name, press)); return; }
+    const t = $("shelves").getBoundingClientRect().top; top3(); shelves(); scrollBy(0, $("shelves").getBoundingClientRect().top - t);
+  };
+  return b;
+}
+const cell = (...x) => { const c = document.createElement("span"); c.className = "cell"; c.append(...x); return c; };
+function chan(c){
+  const b = document.createElement("button"); b.type = "button";
+  b.innerHTML = '<img class="big" alt="" src="' + pic(E[c.key][0]) + '"><span class="who"><img class="face" alt="" src="' + face(c.key) + '"><span><b>' + ruby(c.name) + "</b><small>" + ruby(c.what) + "</small></span></span>";
+  b.querySelectorAll("img").forEach(m => { m.onerror = () => { m.style.visibility = "hidden"; }; });
+  b.onclick = () => { location.hash = c.key; };
+  return cell(b, hosi(sukiCh().includes(c.key), c.name, () => { const a = sukiCh(); try { localStorage.setItem(CHFAV, JSON.stringify(a.includes(c.key) ? a.filter(k => k !== c.key) : [c.key, ...a])); } catch (e) {} }));
+}
+function shelves(){
+  const f = sukiCh(); $("shelves").textContent = "";
+  SHELVES.forEach(s => {
+    const L = s.items.filter(c => !f.includes(c.key)); if (!L.length) return;
+    const box = document.createElement("section"), h = document.createElement("h2"), g = document.createElement("div");
+    box.className = "shelf " + s.cls; h.innerHTML = ruby(s.name); g.append(...L.map(chan)); box.append(h, g); $("shelves").append(box);
   });
-  box.append(h, g); $("shelves").append(box);
-});
+}
 
 /* ---- 上の段: 生中継、もう一回見る、新しい動画、言葉でさがす ---- */
 const DG = window.DOUGA || { up:[], v:{} };
@@ -177,11 +201,13 @@ function star(){
   $("star").hidden = !cur; $("star").setAttribute("aria-pressed", String(on));
   $("star").innerHTML = "<i>" + (on ? "★" : "☆") + "</i><span>" + ruby(on ? "お気《き》に入《い》りに入《はい》っているよ" : "お気《き》に入《い》りに入《い》れる") + "</span>";
 }
-$("star").onclick = () => {
-  const id = cur, a = suki(), d = player && player.getVideoData && player.getVideoData();
-  const t = (BY[id] || {}).t || (d && d.video_id === id && d.title) || "";
+function sukiKae(id, t){
+  const a = suki();
   try { localStorage.setItem(FAV, JSON.stringify(a.some(x => x.id === id) ? a.filter(x => x.id !== id) : [{ id, t }, ...a])); } catch (e) {}
-  star();
+}
+$("star").onclick = () => {
+  const id = cur, d = player && player.getVideoData && player.getVideoData();
+  sukiKae(id, (BY[id] || {}).t || (d && d.video_id === id && d.title) || ""); star();
 };
 const WORDS = ["本因坊戦《ほんいんぼうせん》","名人戦《めいじんせん》","棋聖戦《きせいせん》","天元戦《てんげんせん》","王座戦《おうざせん》","竜星戦《りゅうせいせん》","詰碁《つめご》","手筋《てすじ》","定石《じょうせき》","布石《ふせき》","一力遼《いちりきりょう》","芝野虎丸《しばのとらまる》","井山裕太《いやまゆうた》","仲邑菫《なかむらすみれ》","上野愛咲美《うえのあさみ》"];
 const days = d => Math.round((new Date(new Date().toDateString()) - new Date(d + "T00:00:00")) / 864e5);
@@ -202,7 +228,7 @@ function card(x){
   const b = document.createElement("button"); b.type = "button"; b.className = "v";
   b.innerHTML = '<img class="big" alt="" loading="lazy" src="' + pic(x.id) + '"><b>' + safe(x.t) + "</b><small>" + ruby(x.s) + "</small>";
   b.onclick = () => { location.hash = "v=" + x.id; };
-  return b;
+  return cell(b, hosi(suki().some(y => y.id === x.id), x.t || "この動画", () => sukiKae(x.id, x.t)));
 }
 function band(cls, title, list, all){
   const box = document.createElement("section"), h = document.createElement("div"), g = document.createElement("div");
@@ -221,9 +247,9 @@ function top3(){
     if (on) b.onclick = () => { location.hash = "v=" + l.id; };
     t.append(b);
   }
-  const m = SETS.again().v, s = SETS.siai().v, n = SETS["new"]().v.filter(x => !s.some(y => y.id === x.id));
-  const f0 = SETS.suki().v;
-  if (f0.length) t.append(band("f", "お気《き》に入《い》り", f0.slice(0, 4), f0.length > 4 && "suki"));
+  const f0 = SETS.suki().v, hoka = x => !f0.some(y => y.id === x.id), ch = sukiCh().map(k => SHELVES.flatMap(z => z.items).find(c => c.key === k)).filter(Boolean);
+  const m = SETS.again().v.filter(hoka), s = SETS.siai().v.filter(hoka), n = SETS["new"]().v.filter(hoka).filter(x => !s.some(y => y.id === x.id));
+  if (f0.length || ch.length){ const b = band("f", "お気《き》に入《い》り", f0.slice(0, 4), f0.length > 4 && "suki"); b.lastChild.prepend(...ch.map(chan)); t.append(b); }
   if (m.length) t.append(band("g", "もう一回《いっかい》見《み》る", m.slice(0, 4), m.length > 4 && "again"));
   if (s.length) t.append(band("n", "新《あたら》しい試合《しあい》", s.slice(0, 4), s.length > 4 && "siai"));
   if (n.length) t.append(band("m", "新《あたら》しい動画《どうが》", n.slice(0, 4), n.length > 4 && "new"));
@@ -285,7 +311,7 @@ function show(){
   $("back").innerHTML = home ? "もどる" : ruby("ほかを見《み》る");
   $("back").href = home ? "../" : "#";
   scrollTo(0, 0);
-  if (home){ from = ""; fromList = []; top3(); }
+  if (home){ from = ""; fromList = []; top3(); shelves(); }
   if (set) find(set, location.hash.slice(1));
   if (c) open_(c);
   if (vid) open_({ one:vid, sub:BY[vid] && BY[vid].k.sub, ids:[vid, ...fromList.filter(x => x !== vid)].join(" ") });
