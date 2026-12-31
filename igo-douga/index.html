@@ -83,6 +83,8 @@ rt{font-size:.52em;font-weight:400}
    ファミリーリンクでは youtube-nocookie.com だけを承認し、youtube.com は承認しません。 */
 const SHELVES = [
   { name:"試合《しあい》を見《み》る", cls:"", items:[
+    /* 囲碁将棋プラス。将棋と会員だけの動画が混ざるので、無料で、ほかのページでも見られる囲碁の対局だけの番号(2026-12-31の時点)。新竜星戦は1手5秒のフィッシャー方式。 */
+    { key:"plus", name:"囲碁将棋《いごしょうぎ》プラス", what:"早打《はやう》ちの新竜星戦《しんりゅうせいせん》と、竜星戦《りゅうせいせん》の名局《めいきょく》", ids:"CHhUGbAQ0a8 d7dwt4hXioU Xr02mnJOAyM 8rc_kPTMM3s 8NRhASr8A28 h6H9vCJXpm8 9HBSW2ssw7k ebMf2QIZTd4 9V7X0eLx2Cw sFxD4IuQtRg OUjju6oEj0s yv63fIuQZBw i4Bqg6MiVD0 58H-Sb-i2OM 50hqZc3zTqg nFjBtUgMFHk foruBVTuQ6I wUMR-gAx4zw NlHfyqq5GzU B4C1V2G1HmM x41nPY2XvJY CU-Iw4fTXh4 HLZqoRN0sCM X7OniLUCYDc QuslPXCaOyQ DDiI5NMJOoc fvBNARmEZns 7UQhIYReDLc 6gPzfQY5vGE ZnArECFIeak CNhFvFDChM0 LkYIJOp5UyA d48UK-4BXLo kD26oSWGx4k 9mk5VC8o-c4 1YeV2sDm3Bs 5BH-YZRTwK4 i9K5quFZpDM meP-nyPksNI OOWsBDn5QGc kxKAmU6xw-8" },
     { key:"kiin",  name:"日本棋院《にほんきいん》の大会《たいかい》", what:"棋聖戦《きせいせん》、天元戦《てんげんせん》、王座戦《おうざせん》など", list:"UULVl4UWklKYTaUOZAhSJAprWQ" },
     /* 名人戦は、囲碁将棋TV(朝日新聞社)の無料の動画だけの番号(2026-12-31の時点)。2日目の中継などは会員だけ。
        将棋と会員だけの動画が混ざるチャンネルなので、ひとりでには増やさない。無料の動画も、後で会員だけになることがある。
@@ -108,6 +110,7 @@ const SHELVES = [
     { key:"company", name:"囲碁《いご》カンパニー", what:"詰碁《つめご》と棋譜解説《きふかいせつ》の講座《こうざ》", list:"PLZrrF_gs4LAOcN0l5u31n0eTYVlEWzkdJ" } ] } ];
 /* カードの絵。[見本にする動画の番号, チャンネルの顔の絵]。絵はYouTubeから直接出す。出なくなったら、ここを新しいものに替える。 */
 const E = {
+  plus:["d7dwt4hXioU","tHXE8TdJpniozzaCQrHC7R6U_Lb9gPo9Kfu-yEhVtQ0NJ79uyXhSkIBfjM2FYjRD0Ze9q1GtjQ"],
   kiin:["NwvOFtsmRp0","ytc/AIdro_k6NQT3Q33jnT37O1NoQ4DlE_4ZgIBMFDQFY88ssdh7oh4"],
   meijin:["DAOxfxiwZiw","f_j8kbtjyp4bMh4zVmbrhoHMnf1HDQI9oH5mR3VXFdTF4gSTEpxBVl183AjluORAYNb5xNVB"],
   ryu:["8RA7i9cBQkU","vz1MLhBevuf39KQrOhT0wRizOgqTknXuohPSdi0jbiXIzM66WBQ0mJG5I4Hc3GvKh2Ha9hN9Hw"],
@@ -180,10 +183,10 @@ $("star").onclick = () => {
   try { localStorage.setItem(FAV, JSON.stringify(a.some(x => x.id === id) ? a.filter(x => x.id !== id) : [{ id, t }, ...a])); } catch (e) {}
   star();
 };
-const WORDS = ["本因坊戦《ほんいんぼうせん》","名人戦《めいじんせん》","棋聖戦《きせいせん》","天元戦《てんげんせん》","王座戦《おうざせん》","詰碁《つめご》","手筋《てすじ》","定石《じょうせき》","布石《ふせき》","一力遼《いちりきりょう》","芝野虎丸《しばのとらまる》","井山裕太《いやまゆうた》","仲邑菫《なかむらすみれ》","上野愛咲美《うえのあさみ》"];
+const WORDS = ["本因坊戦《ほんいんぼうせん》","名人戦《めいじんせん》","棋聖戦《きせいせん》","天元戦《てんげんせん》","王座戦《おうざせん》","竜星戦《りゅうせいせん》","詰碁《つめご》","手筋《てすじ》","定石《じょうせき》","布石《ふせき》","一力遼《いちりきりょう》","芝野虎丸《しばのとらまる》","井山裕太《いやまゆうた》","仲邑菫《なかむらすみれ》","上野愛咲美《うえのあさみ》"];
 const days = d => Math.round((new Date(new Date().toDateString()) - new Date(d + "T00:00:00")) / 864e5);
 const itsu = d => { const n = days(d); return n <= 0 ? "きょう" : n === 1 ? "きのう" : n < 14 ? n + "日《にち》まえ" : +d.slice(5, 7) + "月《がつ》" + +d.slice(8) + "日《にち》"; };
-const GAME = ["kiin", "meijin", "rido", "ryu", "gakusei"];
+const GAME = ["plus", "kiin", "meijin", "rido", "ryu", "gakusei"];
 const rank = o => GAME.includes(o.k.key) ? 0 : 1;
 const byDate = (a, b) => b.d.localeCompare(a.d) || rank(a) - rank(b) || a.i - b.i;
 const SETS = {
