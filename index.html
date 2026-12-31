@@ -91,7 +91,7 @@ textarea{line-height:1.6;resize:none}::placeholder{color:#5d6b7c;opacity:1;font-
 #dai .dsh{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#dai .dsh>*[hidden]{display:none}#tede{display:contents}#tede[hidden]{display:none}
 #dai button{min-height:60px;border-radius:30px;border:0;background:#e6f1fd;color:#04264a;font-size:20px;font-weight:700;line-height:1.7;padding:4px 24px}
 #dai .one{background:var(--b);color:#fff}#dai small{font-size:12px;color:var(--sub);line-height:1.6}#dai button:disabled{opacity:.35}
-#waku{position:relative;touch-action:none;cursor:crosshair;line-height:0;justify-self:center}#waku canvas{max-width:100%;max-height:min(52vh,calc(100vh - 400px));border-radius:14px}#hako{position:absolute;border:4px solid #ffc940;border-radius:10px;box-shadow:0 0 0 2000px #0008}#waku{overflow:hidden;border-radius:14px}
+#waku{position:relative;touch-action:none;cursor:pointer;line-height:0;justify-self:center}#waku canvas{max-width:100%;max-height:min(52vh,calc(100vh - 425px));border-radius:14px}#hako{position:absolute;border:4px solid #ffc940;border-radius:10px;box-shadow:0 0 0 2000px #0008;cursor:move}#hako i{position:absolute;width:26px;height:26px;border-radius:50%;background:#ffc940;border:4px solid #fff;box-shadow:0 1px 5px #0006}#hako i::after{content:"";position:absolute;inset:-12px}#hako i:nth-child(1){left:-4px;top:-4px;cursor:nwse-resize}#hako i:nth-child(2){right:-4px;top:-4px;cursor:nesw-resize}#hako i:nth-child(3){left:-4px;bottom:-4px;cursor:nesw-resize}#hako i:nth-child(4){right:-4px;bottom:-4px;cursor:nwse-resize}#waku{overflow:hidden;border-radius:14px}
 #sos ul{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}#sos li{background:#eef6ff;border-radius:20px;padding:10px 18px;font-size:18px;line-height:1.9}#sos li b{display:block;font-size:26px}#sos p{font-size:21px;line-height:2}
 #dai #tede button{background:#ffe28a;color:#3b2800}
 dialog{width:min(92vw,520px);border:0;border-radius:36px;padding:22px;color:var(--ink);background:#fff}
@@ -137,7 +137,7 @@ dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px soli
 <section class="v" id="kanji" hidden><div class="ue"><a class="mo t" href="#"></a><h1 id="kah"></h1></div>
   <form class="ire" id="q"><input id="kotoba" autocomplete="off" autocapitalize="off" maxlength="20" enterkeyhint="search"><button class="bt go uchi t" id="miru"></button><button type="button" class="bt hana t" id="hana"></button></form>
   <div class="gy"><button type="button" class="bt t" id="sha"></button><p class="iu" id="say" role="status"></p></div>
-  <div class="kt" id="kiru" hidden><p class="iu" id="kirup"></p><div id="waku"><canvas id="cv"></canvas><div id="hako"></div></div><div class="gy" id="kirub"></div></div>
+  <div class="kt" id="kiru" hidden><p class="iu" id="kirup"></p><div id="waku"><canvas id="cv"></canvas><div id="hako"><i></i><i></i><i></i><i></i></div></div><div class="gy" id="kirub"></div></div>
   <div class="kt" id="kt" aria-live="polite" hidden></div><div id="kou"></div><div class="sasoi" id="sasoi"></div></section>
 
 <dialog id="miseru"><div class="kami" id="mis"></div><p style="text-align:center;margin:16px 0 0"><button type="button" class="bt go" id="mist"></button></p></dialog>
@@ -489,19 +489,26 @@ $("sha").onclick = () => AI ? fshin.click() : put("say", "写真《しゃしん�
 let bx = null, sx = null;
 const hako = () => { const s = $("hako").style; s.left = bx.x * 100 + "%"; s.top = bx.y * 100 + "%"; s.width = bx.w * 100 + "%"; s.height = bx.h * 100 + "%"; };
 const pt = e => { const r = $("cv").getBoundingClientRect(), f = (v, a, b) => Math.min(1, Math.max(0, (v - a) / b)); return [f(e.clientX, r.left, r.width), f(e.clientY, r.top, r.height)]; };
-$("waku").onpointerdown = e => { sx = pt(e); $("waku").setPointerCapture(e.pointerId); };
-$("waku").onpointermove = e => { if (!sx) return; const [a, b] = pt(e), w = Math.abs(a - sx[0]), h = Math.abs(b - sx[1]); if (w < .03 || h < .03) return; bx = { x:Math.min(a, sx[0]), y:Math.min(b, sx[1]), w, h }; hako(); };
-$("waku").onpointerup = $("waku").onpointercancel = () => { sx = null; };
+/* 写真をおすと枠がそこへ動く。枠を引くと動き、かどを引くと大きさが変わる。「小さく」「大きく」をおすだけでもよい */
+const osa = (v, a, b) => Math.min(b, Math.max(a, v)), okuBx = (x, y) => { bx.x = osa(x, 0, 1 - bx.w); bx.y = osa(y, 0, 1 - bx.h); hako(); };
+const ookisa = k => { const cx = bx.x + bx.w / 2, cy = bx.y + bx.h / 2; bx.w = osa(bx.w * k, .12, 1); bx.h = osa(bx.h * k, .12, 1); okuBx(cx - bx.w / 2, cy - bx.h / 2); };
+$("waku").onpointerdown = e => { const [a, b] = pt(e), n = [...$("hako").children].indexOf(e.target); $("waku").setPointerCapture(e.pointerId);
+  if (n >= 0){ const x = n % 2 ? bx.x : bx.x + bx.w, y = n > 1 ? bx.y : bx.y + bx.h, cx = n % 2 ? bx.x + bx.w : bx.x, cy = n > 1 ? bx.y + bx.h : bx.y; sx = { x, y, n, da:cx - a, db:cy - b }; return; }
+  if (e.target.id !== "hako") okuBx(a - bx.w / 2, b - bx.h / 2); sx = { dx:bx.x - a, dy:bx.y - b, a, b, tap:1 }; };
+$("waku").onpointermove = e => { if (!sx) return; const [a, b] = pt(e); if (sx.tap && Math.hypot(a - sx.a, b - sx.b) < .02) return; sx.tap = 0; if (sx.n === undefined) return okuBx(a + sx.dx, b + sx.dy);
+  const m = .12, X = sx.n % 2 ? osa(a + sx.da, sx.x + m, 1) : osa(a + sx.da, 0, sx.x - m), Y = sx.n > 1 ? osa(b + sx.db, sx.y + m, 1) : osa(b + sx.db, 0, sx.y - m); bx = { x:Math.min(X, sx.x), y:Math.min(Y, sx.y), w:Math.abs(X - sx.x), h:Math.abs(Y - sx.y) }; hako(); };
+$("waku").onpointerup = () => { if (sx && sx.tap){ if (bx.w > .5) bx.w = .45; if (bx.h > .5) bx.h = .5; okuBx(sx.a - bx.w / 2, sx.b - bx.h / 2); } sx = null; };      // 1回おしただけなら、そこを真ん中にした、ほどよい大きさの枠にする
+$("waku").onpointercancel = () => { sx = null; };
 const NM = () => location.hash === "#nedan";
 const kesuSha = () => { nban++; $("cv").width = $("cv").height = 1; $("kiru").hidden = true; };
-fshin.onchange = async () => {                   // 写真を出して、聞きたい所を指で囲んでもらう。送るのは、囲んだ中だけ
+fshin.onchange = async () => {                   // 写真を出して、枠を物に合わせてもらう。送るのは、枠の中だけ
   const f = fshin.files[0]; fshin.value = ""; if (!f) return; narabe([]); put("say", "");
   try { const b = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = $("cv"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); }
   catch (e) { return put("say", "この写真《しゃしん》は開《ひら》けなかったよ"); }
   $("sasoi").hidden = true; $("kiru").hidden = false; bx = { x:.1, y:.12, w:.8, h:.76 }; hako();
 };
-put("kirup", "聞《き》きたいところを、指《ゆび》で囲《かこ》んでね。枠《わく》の中《なか》だけ送《おく》るよ");
-$("kirub").append(bt("何《なん》て読《よ》む？", yomuSha, "go yb"), bt("いくら？", ikuraSha, "go"), bt("とりなおす", () => { kesuSha(); fshin.click(); }), bt("やめる", () => { kesuSha(); narabe([]); }));
+put("kirup", "聞《き》きたい物《もの》をおすと、枠《わく》が動《うご》くよ。枠《わく》の中《なか》だけ送《おく》るよ");
+$("kirub").append(bt("何《なん》て読《よ》む？", yomuSha, "go yb"), bt("いくら？", ikuraSha, "go"), bt("枠《わく》を小《ちい》さく", () => ookisa(.75)), bt("大《おお》きく", () => ookisa(1.33)), bt("とりなおす", () => { kesuSha(); fshin.click(); }), bt("やめる", () => { kesuSha(); narabe([]); }));
 function kiriSha(){                              // 囲んだ中だけを切りとる
   const v = $("cv"), w = Math.max(8, bx.w * v.width), h = Math.max(8, bx.h * v.height), r = Math.min(1, 1500 / Math.max(w, h)), c = el("canvas"); c.width = w * r; c.height = h * r;
   c.getContext("2d").drawImage(v, bx.x * v.width, bx.y * v.height, w, h, 0, 0, c.width, c.height); kesuSha(); return c.toDataURL("image/jpeg", .85);      // 小さくしてから送る。撮った場所などの記録も、ここで消える
