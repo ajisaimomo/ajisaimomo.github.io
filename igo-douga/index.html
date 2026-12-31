@@ -58,10 +58,10 @@ rt{font-size:.52em;font-weight:400}
 const SHELVES = [
   { name:"試合《しあい》を見《み》る", cls:"", items:[
     { key:"kiin",  name:"日本棋院《にほんきいん》の大会《たいかい》", what:"棋聖戦《きせいせん》、天元戦《てんげんせん》、王座戦《おうざせん》など", list:"UULVl4UWklKYTaUOZAhSJAprWQ" },
-    /* 名人戦の2つは、囲碁将棋TV(朝日新聞社)の動画の番号(ids)を並べたもの(2026-12-31の時点)。
-       将棋が混ざるチャンネルなので、ひとりでには増えない。再生リスト PLNrKPnT2XIFI(51期)と PLJFoS6ucdwi8(52期リーグ)を見て足す。 */
-    { key:"meijin", name:"名人戦《めいじんせん》", what:"第《だい》51期《き》の七番勝負《ななばんしょうぶ》", ids:"zx29k7hPzi8 DAOxfxiwZiw VZILDuvXDEU A3IVHVzwslc GGShzWXnf8M Iw6yv7vn5aM 3cKkUiMuFBA orjUWG4a5uk SuYbJ2zPqV4 5QM5IIT3Mq8 H6mmZDtYgzc q3Dia0lDREI jELKI9pnSRg Kne19wkSksk gbVURu0H_38 x9xtPFFt58k 4YcTGsnsYlo GM4pG_zRwYY" },
-    { key:"league", name:"名人戦《めいじんせん》リーグ", what:"第《だい》52期《き》。名人《めいじん》への挑戦者《ちょうせんしゃ》を決《き》める", ids:"fEm6mg7xr3s fNvq7e1l3FY ZLcRcpvNlTs 65aLtO-c3Ks J1KLt45-zuQ vzpYAfGtIZE eY9RweGI1Nc JKdpg2-hdTc" },
+    /* 名人戦は、囲碁将棋TV(朝日新聞社)の無料の動画だけの番号(2026-12-31の時点)。2日目の中継などは会員だけ。
+       将棋と会員だけの動画が混ざるチャンネルなので、ひとりでには増やさない。無料の動画も、後で会員だけになることがある。
+       足すときは、再生リスト PLNrKPnT2XIFI(51期)と PLJFoS6ucdwi8(52期リーグ)を見る。 */
+    { key:"meijin", name:"名人戦《めいじんせん》", what:"七番勝負《ななばんしょうぶ》と、挑戦者《ちょうせんしゃ》を決《き》めるリーグ", ids:"DAOxfxiwZiw VZILDuvXDEU GGShzWXnf8M 3cKkUiMuFBA orjUWG4a5uk SuYbJ2zPqV4 H6mmZDtYgzc jELKI9pnSRg gbVURu0H_38 4YcTGsnsYlo GM4pG_zRwYY J1KLt45-zuQ vzpYAfGtIZE eY9RweGI1Nc JKdpg2-hdTc Gu_TM5Lfb2o Tld3ao-pw8o E3KtbUnu25Y" },
     { key:"ryu",   name:"柳時熏《りゅうしくん》プロ", what:"世界《せかい》の試合《しあい》の解説《かいせつ》と、早碁《はやご》", list:"UULFB_68-hQ56d9apO0zYcOC7Q" },
     { key:"gakusei", name:"大学生《だいがくせい》の大会《たいかい》", what:"全日本《ぜんにほん》の決勝《けっしょう》の中継《ちゅうけい》", list:"UUeFK8pkPsx4bCuXO96ytXTw" } ] },
   { name:"打《う》ちながら、考《かんが》えを話《はな》してくれる", cls:"b", items:[
@@ -141,7 +141,7 @@ function open_(c){
     playerVars: c.ids ? { rel:0, hl:"ja", playsinline:1 } : { listType:"playlist", list:c.list, rel:0, hl:"ja", playsinline:1 },
     events:{
       onStateChange: mine(e => { if (!shown) return; if (e.data === 0) say("おしまい。" + PICK); if (e.data === 1) say(""); }),
-      onError: mine(() => { if (shown) say("このどうがは、ここでは見《み》られないよ。べつの絵《え》をおしてね"); }) } });
+      onError: mine(() => { if (shown) say("このどうがは、いまは見《み》られないよ。べつの絵《え》をおしてね"); }) } });
   let n = 0;
   const t = setInterval(() => {
     if (me !== turn) return clearInterval(t);
