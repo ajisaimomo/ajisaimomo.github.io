@@ -76,20 +76,24 @@ textarea{line-height:1.6;resize:none}::placeholder{color:#5d6b7c;opacity:1;font-
 #kou .c>button:first-child{flex:1;background:none;padding:16px 12px 6px;text-align:center}#kou strong{display:block;font-family:"BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:84px;line-height:1.25;font-weight:700}#kou .na strong{font-size:46px;line-height:2.2}#kou em{font-style:normal;font-size:19px;display:block;line-height:1.7}
 .ko{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;background:#e6f7ec;color:#06331c;font-size:18px}.ko svg{width:28px;height:28px}
 .sasoi{flex:1;display:grid;place-items:center;min-height:220px}.sasoi svg{height:min(42vh,300px);width:auto}
-#dai{width:min(96vw,980px);max-height:96vh;padding:16px}
-#dai .in{display:grid;gap:16px;grid-template-columns:1fr}
-@media (min-width:760px){#dai .in{grid-template-columns:minmax(0,1fr) 330px}}
-#ji{width:100%;max-height:78vh;aspect-ratio:1;border:3px solid #9bb0a8;border-radius:26px;background:#fffdf6}
+/* 漢字の答え。前の「きいてみよう」と同じ流れ: 字と意味 → おしたら大きい字 → おしたら書き順 */
+.kt{background:#fff;border-radius:34px;padding:20px 28px 24px;display:grid;gap:14px;justify-items:start}.kt[hidden]{display:none}
+.kt .ji{margin:0;font-family:"BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:min(96px,18vw);line-height:1.6;font-weight:700}.kt .ji rt{font-size:.3em;font-weight:700}
+.kt .im{margin:0;font-size:29px;line-height:2;font-weight:700}.kt .im small{font-size:15px;color:var(--sub);font-weight:400}.kt .bt{min-height:72px;font-size:23px}
+#kou em{line-height:2.1}#kou .kj2{background:var(--b);color:#fff;min-height:58px;font-size:19px;display:flex;align-items:center;justify-content:center;gap:8px}#kou .kj2 svg{width:26px;height:26px}
+#dai{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;padding:14px 20px;background:#fff}
+#dai .in{height:100%;max-width:1000px;margin:0 auto;display:grid;gap:10px;grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center}
+#dai .due{width:100%;display:flex;gap:20px;align-items:flex-start;justify-content:space-between}#yomi{margin:0;font-size:21px;line-height:1.6;font-weight:700}#yomi b{font-size:25px}
+#ji{height:100%;max-width:100%;aspect-ratio:1}
 #ji path{fill:none;stroke:#1d2b28;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
 #ji .w{stroke:#b9c7c1;stroke-width:.7;stroke-dasharray:3 3}#ji .usui{stroke:#dcdcd2}#ji .ima{stroke:#b3261e}
-#dai .info{display:flex;flex-direction:column;gap:10px}
-#yomi{margin:0;font-size:20px;line-height:1.8}#yomi b{font-size:26px}
-#dai button{min-height:56px;border-radius:26px;border:0;background:#e6f1fd;font-size:19px;font-weight:700;line-height:1.7}
-#dai .one{background:var(--b);color:#fff}#dai small{font-size:12px;color:var(--sub);line-height:1.6}
-#dai button:disabled{opacity:.35}
-
-#tede button{min-height:72px;background:#ffe28a;color:#3b2800;padding:4px}
-#imi2t{font-size:21px;line-height:1.8;background:#fff6d6;border-radius:22px;padding:10px 18px}
+@media (min-aspect-ratio:5/4){#dai .in{position:relative;grid-template-rows:0 minmax(0,1fr) auto auto;max-width:1220px}#dai .due{position:absolute;inset:0 0 auto}#yomi{max-width:270px}}
+#dai .dsh{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}#dai .dsh>*[hidden]{display:none}#tede{display:contents}#tede[hidden]{display:none}
+#dai button{min-height:60px;border-radius:30px;border:0;background:#e6f1fd;color:#04264a;font-size:20px;font-weight:700;line-height:1.7;padding:4px 24px}
+#dai .one{background:var(--b);color:#fff}#dai small{font-size:12px;color:var(--sub);line-height:1.6}#dai button:disabled{opacity:.35}
+#waku{position:relative;touch-action:none;cursor:crosshair;line-height:0;justify-self:center}#waku canvas{max-width:100%;max-height:min(52vh,calc(100vh - 400px));border-radius:14px}#hako{position:absolute;border:4px solid #ffc940;border-radius:10px;box-shadow:0 0 0 2000px #0008}#waku{overflow:hidden;border-radius:14px}
+#sos ul{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}#sos li{background:#eef6ff;border-radius:20px;padding:10px 18px;font-size:18px;line-height:1.9}#sos li b{display:block;font-size:26px}#sos p{font-size:21px;line-height:2}
+#dai #tede button{background:#ffe28a;color:#3b2800}
 dialog{width:min(92vw,520px);border:0;border-radius:36px;padding:22px;color:var(--ink);background:#fff}
 dialog::backdrop{background:rgba(20,35,32,.6)}
 dialog h3{margin:0 0 6px;font-size:22px;line-height:1.7}
@@ -133,18 +137,17 @@ dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px soli
 <section class="v" id="kanji" hidden><div class="ue"><a class="mo t" href="#"></a><h1 id="kah"></h1></div>
   <form class="ire" id="q"><input id="kotoba" autocomplete="off" autocapitalize="off" maxlength="20" enterkeyhint="search"><button class="bt go uchi t" id="miru"></button><button type="button" class="bt hana t" id="hana"></button></form>
   <div class="gy"><button type="button" class="bt t" id="sha"></button><p class="iu" id="say" role="status"></p></div>
-  <div id="kou"></div><div class="sasoi" id="sasoi"></div></section>
+  <div class="kt" id="kiru" hidden><p class="iu" id="kirup"></p><div id="waku"><canvas id="cv"></canvas><div id="hako"></div></div><div class="gy" id="kirub"></div></div>
+  <div class="kt" id="kt" aria-live="polite" hidden></div><div id="kou"></div><div class="sasoi" id="sasoi"></div></section>
 
 <dialog id="miseru"><div class="kami" id="mis"></div><p style="text-align:center;margin:16px 0 0"><button type="button" class="bt go" id="mist"></button></p></dialog>
 <dialog id="play"><h3 id="plh"></h3><p id="plp"></p><div class="brow"><button type="button" id="plno"></button><a class="ok" id="plgo" href="https://www.playgo.gg/ja/igo-chukei"></a></div></dialog>
 <dialog id="dai" aria-labelledby="yomi"><div class="in">
+  <div class="due"><p id="yomi"></p><button type="button" id="tojiru"></button></div>
   <svg id="ji" viewBox="0 0 109 109" role="img"></svg>
-  <div class="info"><p id="yomi"></p>
-    <button type="button" class="one" id="kaki"></button><button type="button" id="ikkaku"></button><div class="do" id="tede" hidden><button type="button" id="mo1"></button><button type="button" id="su1"></button></div>
-    <div class="do" id="mt"><button type="button" id="mae"></button><button type="button" id="tsugi"></button></div>
-    <p id="imi2t"></p><button type="button" id="koe2" class="bt"></button><button type="button" id="tojiru"></button>
-    <small>つかった資料: KanjiVG (CC BY-SA 3.0)、KANJIDIC、JMdict (CC BY-SA 4.0)</small></div>
-</div></dialog>
+  <div class="dsh"><button type="button" id="mae"></button><button type="button" id="ikkaku"></button><span id="tede" hidden><button type="button" id="mo1"></button><button type="button" id="su1"></button></span><button type="button" class="one" id="kaki"></button><button type="button" id="tsugi"></button></div>
+  <small id="shiryou"></small></div></dialog>
+<dialog id="sos"><p id="sosp"></p><ul id="sosl"></ul><button type="button" class="bt go" id="sost"></button></dialog>
 <dialog id="pc">
   <form id="pcform" novalidate>
     <h3 id="pch"></h3>
@@ -157,6 +160,7 @@ dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px soli
     </div>
   </form>
 </dialog>
+<script src="asobu/logic.js"></script>
 <script>window.HIROBA_AI = "https://hiroba-ai.tonytopiko.workers.dev";</script>
 <script>
 /* ============================================================
@@ -404,6 +408,7 @@ function shirabe(n = SS.ima.i){
   const s = SS.ima, p = $("pan"), go = m => { s.i = m; kioku(); shirabe(m); scrollTo(0, 0); }; if (rec) rec.stop();
   const zumi = [s.toi || s.na, s.yoso, s.kw, s.pg.length, 0];
   $("michi").textContent = ""; MICHI.forEach((t, k) => { const b = el("button", { type:"button", h:ruby(t), on:() => go(k) }); if (k === n) b.setAttribute("aria-current", "step"); else if (zumi[k]) b.className = "zumi"; $("michi").append(b); });
+  if (n && mimamoru(s.na + "。" + s.toi + "。" + s.yoso)) n = s.i = 0;
   p.textContent = ""; const h = (t, x) => p.append(el("h2", { h:ruby(t) }), ...(x ? [el("p", { class:"hi", h:ruby(x) })] : []));
   const ashi = (t, ...x) => p.append(el("div", { class:"gy mg" }, el("div", { class:"gy" }, ...x), bt(t, () => go(n + 1), "go")));
   if (n === 0){
@@ -462,12 +467,12 @@ put("mist", "とじる"); $("mist").onclick = () => $("miseru").close();
 
 /* ---- 漢字。字の形と読みは kanji/ のファイルから。AIも、外への通信も使わない ---- */
 let S = null, Y = null, M = {}, two = false, moji = [], ix = 0, ka = -1, ti = 0, ima = "", lock = null;
-fetch("kanji/imi.json").then(r => r.json()).then(j => { M = j; }).catch(() => {});
+fetch("kanji/imi2.json").then(r => r.json()).then(j => { M = j; }).catch(() => {});
 const yomikomu = async n => { const [a, b] = await Promise.all(["strokes", "yomi"].map(f => fetch("kanji/" + f + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); })));
   S = new Map([...S || [], ...a]); Y = new Map([...Y || [], ...b.map(x => [x[0], x])]); };
 const word = () => $("kotoba").value.normalize("NFKC").trim();
 $("miru").innerHTML = "<span>" + ruby("見《み》る") + "</span>"; $("hana").innerHTML = MIC + "<span>" + ruby("話《はな》す") + "</span>"; $("sha").innerHTML = CAM + "<span>" + ruby("読《よ》めない字《じ》を写真《しゃしん》で") + "</span>";
-$("sasoi").innerHTML = MITEN; $("kotoba").placeholder = "書きたい言葉を入れてね"; $("kotoba").setAttribute("aria-label", "書きたい言葉");
+$("sasoi").innerHTML = MITEN; $("kotoba").placeholder = "知りたい言葉を入れてね"; $("kotoba").setAttribute("aria-label", "知りたい言葉");
 $("hana").onclick = () => hanasu($("hana"), $("kotoba"), $("say"), () => sagase());
 /* ---- AIの窓口(言葉の意味と、写真の字の読みだけ)。住所が空の間は使わない ---- */
 const AI = window.HIROBA_AI || "", AIM = {}, AIKAGI = "hiroba-aikotoba";
@@ -478,17 +483,32 @@ async function aiKiku(saki, o){
 }
 const fshin = el("input", { type:"file", accept:"image/*", hidden:"" }); document.body.append(fshin);
 $("sha").onclick = () => AI ? fshin.click() : put("say", "写真《しゃしん》で読《よ》むのは、まだ準備中《じゅんびちゅう》だよ");
-fshin.onchange = async () => {
-  const f = fshin.files[0]; fshin.value = ""; if (!f) return;
-  narabe([]); $("sasoi").hidden = true; put("say", "写真《しゃしん》の字《じ》を読《よ》んでいるよ……"); $("sha").disabled = true;
-  let j; try { const b = await createImageBitmap(f), k = Math.min(1, 1500 / Math.max(b.width, b.height)), c = el("canvas"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height);      // 小さくしてから送る。撮った場所などの記録も、ここで消える
-    j = await aiKiku("/shashin", { shashin:c.toDataURL("image/jpeg", .85) }); } catch (e) { j = { dame:"この写真《しゃしん》は開《ひら》けなかったよ" }; }
+let bx = null, sx = null;
+const hako = () => { const s = $("hako").style; s.left = bx.x * 100 + "%"; s.top = bx.y * 100 + "%"; s.width = bx.w * 100 + "%"; s.height = bx.h * 100 + "%"; };
+const pt = e => { const r = $("cv").getBoundingClientRect(), f = (v, a, b) => Math.min(1, Math.max(0, (v - a) / b)); return [f(e.clientX, r.left, r.width), f(e.clientY, r.top, r.height)]; };
+$("waku").onpointerdown = e => { sx = pt(e); $("waku").setPointerCapture(e.pointerId); };
+$("waku").onpointermove = e => { if (!sx) return; const [a, b] = pt(e), w = Math.abs(a - sx[0]), h = Math.abs(b - sx[1]); if (w < .03 || h < .03) return; bx = { x:Math.min(a, sx[0]), y:Math.min(b, sx[1]), w, h }; hako(); };
+$("waku").onpointerup = $("waku").onpointercancel = () => { sx = null; };
+const kesuSha = () => { $("cv").width = $("cv").height = 1; $("kiru").hidden = true; };
+fshin.onchange = async () => {                   // 写真を出して、聞きたい所を指で囲んでもらう。送るのは、囲んだ中だけ
+  const f = fshin.files[0]; fshin.value = ""; if (!f) return; narabe([]); put("say", "");
+  try { const b = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(b.width, b.height)), c = $("cv"); c.width = b.width * k; c.height = b.height * k; c.getContext("2d").drawImage(b, 0, 0, c.width, c.height); }
+  catch (e) { return put("say", "この写真《しゃしん》は開《ひら》けなかったよ"); }
+  $("sasoi").hidden = true; $("kiru").hidden = false; bx = { x:.1, y:.12, w:.8, h:.76 }; hako();
+};
+put("kirup", "聞《き》きたいところを、指《ゆび》で囲《かこ》んでね。枠《わく》の中《なか》だけ送《おく》るよ");
+$("kirub").append(bt("何《なん》て読《よ》む？", yomuSha, "go"), bt("とりなおす", () => { kesuSha(); fshin.click(); }), bt("やめる", () => { kesuSha(); narabe([]); }));
+async function yomuSha(){
+  const v = $("cv"), w = Math.max(8, bx.w * v.width), h = Math.max(8, bx.h * v.height), r = Math.min(1, 1500 / Math.max(w, h)), c = el("canvas"); c.width = w * r; c.height = h * r;
+  c.getContext("2d").drawImage(v, bx.x * v.width, bx.y * v.height, w, h, 0, 0, c.width, c.height); kesuSha();      // 小さくしてから送る。撮った場所などの記録も、ここで消える
+  put("say", "写真《しゃしん》の字《じ》を読《よ》んでいるよ……"); $("sha").disabled = true;
+  const j = await aiKiku("/shashin", { shashin:c.toDataURL("image/jpeg", .85) });
   $("sha").disabled = false; if (j.dame) return put("say", j.dame);
   const k = (j.kotoba || []).filter(x => x.ji && x.imi); if (!k.length) return put("say", "字《じ》がよく見《み》えなかったよ。近《ちか》くで、もう1回《かい》とってみてね");
-  k.forEach(x => { AIM[x.ji] = x.yomi + "。" + x.imi; }); put("say", "AIが読《よ》んだよ。まちがうこともあるよ"); narabe([...new Set(k.map(x => x.ji))]);
-};
+  k.forEach(x => { AIM[x.ji] = [x.yomi, x.imi, 1]; }); put("say", "AIが読《よ》んだよ。まちがうこともあるよ"); narabe([...new Set(k.map(x => x.ji))]);
+}
 const SAKI = { いご:["囲碁"], きし:["棋士"], きりょく:["棋力"], たいきょく:["対局"], いし:["石"], て:["手"] };   // よく使う言葉は、いちばん前に出す
-batsu($("kotoba")); $("kotoba").addEventListener("input", () => { if (!$("kotoba").value){ put("say", ""); narabe([]); } });
+batsu($("kotoba")); $("kotoba").addEventListener("input", () => { if (!$("kotoba").value){ put("say", ""); kesuSha(); narabe([]); } });
 let J = null;
 const jisho = () => J || (J = fetch("kanji/sagasu.txt").then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => new Map(t.split("\n").map(l => { const [y, ...k] = l.split(" "); return [y, k]; }))).catch(() => (J = null, new Map())));
 $("kotoba").addEventListener("focus", jisho, { once:true });
@@ -502,35 +522,48 @@ async function sagasu(){
 }
 $("q").onsubmit = e => { e.preventDefault(); sagase(); };
 async function sagase(){
-  const w = word(); put("say", ""); narabe([]);
+  const w = word(); put("say", ""); kesuSha(); narabe([]); if (mimamoru(w)) return;
   if (!w){ put("say", "上《うえ》に、言葉《ことば》を入《い》れてね"); return $("kotoba").focus(); }
-  if (/[一-龠]/.test(w)) return hiraku(w);
-  const k = await sagasu(); if (w !== word()) return;
+  if (/[一-龠]/.test(w)) return kotae(w);
+  const k0 = await sagasu(), k = /^[ァ-ヶー]+$/.test(w) && !(await jisho()).has(hiraY(w)) && AI ? [] : k0; if (w !== word()) return;
+  if (!k.length && AI && /^[ぁ-んァ-ヶー]{2,12}$/.test(w)) return kotae(w);      // ロボットなど、漢字のない言葉も、意味を出す
   if (!k.length) return put("say", "見《み》つからないよ。短《みじか》い言葉《ことば》で入《い》れてみてね");
-  if (k.length === 1) return hiraku(k[0]);
+  if (k.length === 1) return kotae(k[0], w);
   put("say", "どの字《じ》かな？"); narabe(k);
 }
-const imi1 = w => M[w] || AIM[w] || "";
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-5.500L16 4l4 4L9.500 18.500z" fill="#ffd043" stroke="currentColor" stroke-width="1.500"/><path d="M4 20l1-3.500 2.500 2.500z" fill="currentColor"/></svg>';
+/* 意味。M と AIM は [読み, 意味(ふりがなつき), AIなら1] */
+const imi0 = w => M[w] || AIM[w], imi1 = w => (imi0(w) || [])[1] || "", yomuI = w => yomu((imi0(w)[0] ? imi0(w)[0] + "。" : "") + yomiNashi(imi1(w)));
+const kakij = w => el("button", { type:"button", class:"bt go t", on:() => hiraku(w), h:PEN + "<span>" + ruby("書《か》き順《じゅん》を見《み》る") + "</span>" });
+const hiraY = y => String(y || "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+/* 言葉の上に読みを付ける。送りがなには付けない */
+function furiW(w, y){ y = hiraY(y); const m = w.match(/^([一-龠々]+)([ぁ-ん]*)$/); return m && y.endsWith(m[2]) && y.length > m[2].length ? m[1] + "《" + y.slice(0, y.length - m[2].length) + "》" + m[2] : w; }
+function kotae(w, y){                            // 前の「きいてみよう」と同じ。まず字と読みと意味だけを出す
+  ima = w; narabe([]); $("sasoi").hidden = true; const g = $("kt"), j = el("p", { class:"ji" }), im = el("p", { class:"im" }), b = el("div", { class:"gy" });
+  const kaku = () => { const m = imi0(w); put(j, furiW(w, (m && m[0]) || y)); if (!m) return; im.innerHTML = ruby(m[1]) + (m[2] ? "<small> (AIが書いたよ)</small>" : ""); if (!b.children[1]) b.append(bt("声《こえ》で聞《き》く", () => yomuI(w), "", KOE)); };
+  b.append(kakij(w)); g.replaceChildren(j, im, b); g.hidden = false; kaku(); if (imi0(w)) return;
+  if (!y && w.length > 1) jisho().then(d => { if (!y && !imi0(w)){ for (const [k, v] of d) if (v.includes(w)){ y = k; break; } if (ima === w) kaku(); } });
+  if (!AI) return put(im, "この言葉《ことば》の意味《いみ》は、まだ入《はい》っていないよ");
+  put(im, "意味《いみ》を調《しら》べているよ……"); aiKiku("/imi", { kotoba:w }).then(r => { if (r.imi && r.wakaru) AIM[w] = [r.yomi, r.imi, 1]; if (ima !== w) return; if (imi0(w)) kaku(); else put(im, r.dame || "この言葉《ことば》は、AIにも分《わ》からなかったよ"); });
+}
 function narabe(k, from = 0){                   // 1度に3つだけ、大きく出す
-  const g = $("kou"); g.textContent = ""; $("sasoi").hidden = !!k.length;
+  const g = $("kou"); g.textContent = ""; $("sasoi").hidden = !!k.length; $("kt").hidden = true; if (k.length) ima = "";
   const aru = from ? 0 : k.filter(t => imi1(t)).length, su = aru ? Math.min(3, aru) : 3;      // 意味が分かる字を先に。めずらしい字は「ほかの字」の中
-  k.slice(from, from + su).forEach(t => { const c = el("div", { class:"c" + (t.length > 2 ? " na" : "") }), m = imi1(t), b = el("button", { type:"button", on:() => hiraku(t) }), s = el("strong"); s.textContent = t; b.append(s); if (m){ const e = el("em"); e.textContent = m; b.append(e); }
-    c.append(b); if (m) c.append(el("button", { type:"button", class:"ko", h:KOE + "<span>" + ruby("意味《いみ》を聞《き》く") + "</span>", on:() => yomu(m) })); g.append(c); });
+  k.slice(from, from + su).forEach(t => { const c = el("div", { class:"c" + (t.length > 2 ? " na" : "") }), m = imi0(t), b = el("button", { type:"button", on:() => m ? hiraku(t) : kotae(t) }), s = el("strong"); s.innerHTML = m ? ruby(furiW(t, m[0])) : esc(t); b.append(s); if (m){ const e = el("em"); e.innerHTML = ruby(m[1]); b.append(e); }
+    c.append(b); if (m) c.append(el("button", { type:"button", class:"ko", h:KOE + "<span>" + ruby("意味《いみ》を聞《き》く") + "</span>", on:() => yomuI(t) })); c.append(el("button", { type:"button", class:"kj2", h:m ? PEN + "<span>" + ruby("書《か》き順《じゅん》を見《み》る") + "</span>" : "<span>" + ruby("意味《いみ》を見《み》る") + "</span>", on:() => m ? hiraku(t) : kotae(t) })); g.append(c); });
   if (k.length > su || from) g.append(bt("ほかの字《じ》", () => narabe(k, from + su >= k.length ? 0 : from + su)));
 }
-async function hiraku(w){
-  ima = w; put("say", "");
-  moji = [...w].filter(c => /[ぁ-んァ-ヶー々一-龠]/.test(c)); if (!moji.length) return put("say", "日本語《にほんご》の字《じ》を入《い》れてね");
-  te1 = false; ix = Math.max(0, moji.findIndex(c => /[一-龠]/.test(c)));
-  const m = imi1(w); $("koe2").hidden = !m; if (m) $("imi2t").textContent = m; else put("imi2t", "この言葉《ことば》の意味《いみ》は、まだ入《はい》っていないよ"); $("koe2").onclick = () => yomu(imi1(w));
-  if (!m && AI){ put("imi2t", "意味《いみ》を調《しら》べているよ……"); aiKiku("/imi", { kotoba:w }).then(j => {
-    if (j.imi && j.wakaru) AIM[w] = j.yomi + "。" + j.imi; if (ima !== w) return;
-    if (AIM[w]){ $("imi2t").textContent = AIM[w]; const s = el("small"); s.textContent = " (AIが書いたよ)"; $("imi2t").append(s); $("koe2").hidden = false; } else put("imi2t", j.dame || "この言葉《ことば》は、AIにも分《わ》からなかったよ"); }); }
-  if (!$("dai").open) $("dai").showModal(); egaku();
+async function hiraku(w){                        // 大きい字。書き順は、ここで「書き順を見る」をおしたときだけ始まる(本人、12/31)
+  ima = w; moji = [...w].filter(c => /[ぁ-んァ-ヶー々一-龠]/.test(c)); if (!moji.length) return;
+  te1 = false; ix = 0; if (!$("dai").open) $("dai").showModal(); egaku();
   try { lock = await navigator.wakeLock.request("screen"); } catch (e) {}      // 写している間、画面が暗くならないようにする
-  try { if (!S) await yomikomu(""); if (!two && moji.some(c => !S.has(c))){ await yomikomu("2"); two = true; } } catch (x) {}
-  if ($("dai").open && ima === w)egaku();      // 最初は字と意味だけ。書き順は、おしたときだけ(本人、12/31)
+  try { if (!S) await yomikomu(""); if (!two && moji.some(c => !S.has(c))){ await Promise.all(["2a", "2b", "2c"].map(yomikomu)); two = true; } } catch (x) {}
+  if ($("dai").open && ima === w && ka < 0) egaku();
 }
+/* 危ない言葉のときは、前の「きいてみよう」と同じ、相談できる所を出す。どこへも送らない */
+function mimamoru(t){ const a = window.Kiku && Kiku.miru(t); if (!a) return false; const f = x => ruby(String(x).replace(/｜/g, ""));
+  $("sosp").innerHTML = f(Kiku.KIMATTA[a]); $("sosl").replaceChildren(...Kiku.DENWA[a].map(([n, b, c]) => el("li", { h:f(n) + "<b>" + esc(b) + "</b>" + f(c) }))); $("sos").showModal(); return true; }
+put("sost", "とじる"); $("sost").onclick = () => $("sos").close();
 let te1 = false;      // 1画ずつ、手で動かしているとき
 function egaku(n = -1){
   clearTimeout(ti); ka = n; const c = moji[ix], s = S && S.get(c), v = $("ji"), y = Y && Y.get(c);
@@ -541,7 +574,7 @@ function egaku(n = -1){
   let h = moji.length > 1 ? esc(moji.join("")) + "<br>" : "";
   if (y && n < 0) h += "<b>" + [...y[3].slice(0, 3).map(x => x.replace(".", "・")), ...y[2].slice(0, 3)].map(x => '<span style="display:inline-block;margin-right:.7em">' + esc(x) + "</span>").join("") + "</b><br>";
   if (s) h += (n >= 0 ? (n + 1) + ruby("画目《かくめ》 / ") : "") + ruby("全部《ぜんぶ》で") + s.length + ruby("画《かく》");
-  $("yomi").innerHTML = h; $("mt").hidden = moji.length < 2; $("mae").disabled = !ix; $("tsugi").disabled = ix === moji.length - 1;
+  $("yomi").innerHTML = h; $("mae").hidden = $("tsugi").hidden = moji.length < 2; $("mae").disabled = !ix; $("tsugi").disabled = ix === moji.length - 1;
   $("kaki").hidden = !s; $("ikkaku").hidden = !s || te1; $("tede").hidden = !s || !te1;
   if (s){ $("mo1").disabled = ka <= 0; $("su1").disabled = ka >= s.length - 1; }
 }
@@ -553,7 +586,7 @@ $("ikkaku").onclick = () => { te1 = true; ka < 0 ? hiku(0) : egaku(ka); $("su1")
 $("mo1").onclick = () => { if (ka > 0) egaku(ka - 1); }; $("su1").onclick = () => { if (ka < S.get(moji[ix]).length - 1) hiku(ka + 1); };
 $("kaki").onclick = () => { te1 = false; const n = S.get(moji[ix]).length, f = i => { if (i >= n) return egaku(); const ms = hiku(i); ti = setTimeout(() => f(i + 1), ms + 250); }; f(0); };
 $("tojiru").onclick = () => $("dai").close();
-$("koe2").innerHTML = KOE + "<span>" + ruby("声《こえ》で聞《き》く") + "</span>"; put("kaki", "書《か》き順《じゅん》"); put("ikkaku", "1画《かく》ずつ"); put("mae", "前《まえ》の字《じ》"); put("tsugi", "次《つぎ》の字《じ》"); $("mo1").innerHTML = "<span>" + ruby("← 1画《かく》もどる") + "</span>"; $("su1").innerHTML = "<span>" + ruby("1画《かく》すすむ →") + "</span>"; put("tojiru", "とじる");
+put("kaki", "書《か》き順《じゅん》を見《み》る"); put("ikkaku", "1画《かく》ずつ"); put("mae", "前《まえ》の字《じ》"); put("tsugi", "次《つぎ》の字《じ》"); $("mo1").innerHTML = ruby("← 1画《かく》もどる"); $("su1").innerHTML = ruby("1画《かく》すすむ →"); put("tojiru", "とじる"); $("shiryou").innerHTML = ruby("使《つか》った資料《しりょう》: KanjiVG (CC BY-SA 3.0)、KANJIDIC、JMdict (CC BY-SA 4.0)");
 $("dai").onclose = () => { clearTimeout(ti); yomuna(); if (lock){ lock.release().catch(() => {}); lock = null; } };
 
 function ask(go){
