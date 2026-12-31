@@ -262,8 +262,11 @@ const gtile=el('button',{type:'button',class:'asobu',on:()=>asobi()},heya('tanos
 $('tiles').append(el('button',{type:'button',class:'i-kosen',on:()=>zukan()},heya('kosen'),bun(el('span'),'｜古銭《こせん》')),gtile);
 // 古銭ずかん。表と絵は kosen.js。AIも通信も使わない
 const Z=Kosen,okane=x=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 100 100');s.setAttribute('aria-hidden','true');s.innerHTML=Z.e(x);return s}; // 中身は kosen.js の表だけ
-const SHACHUU={};
-const sha=okane;
+const HANTAI='｜写真《しゃしん》は、｜反対《はんたい》の ｜面《めん》だよ。',SHACHUU={ryuuen:HANTAI,ryuu2:HANTAI,hansen:HANTAI,ana50:HANTAI,hakudou5:HANTAI,banpaku:HANTAI,zaii50:HANTAI,kiri1:'｜写真《しゃしん》は、もようが ずれて ｜作《つく》られた めずらしい ｜物《もの》だよ。｜値段《ねだん》は、ふつうの ｜物《もの》の ｜目安《めやす》だよ。',itagaki100:'｜写真《しゃしん》は、｜角《かど》に ｜紙《かみ》が あまった めずらしい ｜物《もの》だよ。｜値段《ねだん》は、ふつうの ｜物《もの》の ｜目安《めやす》だよ。'};
+const sha=x=>{const e=okane(x);shaYomi(x.id).then(u=>{if(!u)return;const i=el('img',{class:'sha',alt:'',src:u});i.onload=()=>e.replaceWith(i)});return e};
+/* 写真は、家の合言葉を入れた端末にだけ出す。サイトには、鍵をかけた形で置いてある(kosen/名前.bin)。鍵が開かないときは絵のまま */
+let shaK;const shaU={},SKAGI='hiroba-ekagi',shaKagi=()=>shaK??=(async()=>{const a=localStorage.getItem('hiroba-aikotoba');if(!a)return null;let k=localStorage.getItem(SKAGI);if(!k){const r=await fetch('https://hiroba-ai.tonytopiko.workers.dev/ekagi',{method:'POST',headers:{'content-type':'application/json','x-aikotoba':encodeURIComponent(a)},body:'{}'});if(!r.ok)return null;k=(await r.json()).k;localStorage.setItem(SKAGI,k)}return crypto.subtle.importKey('raw',Uint8Array.from(atob(k),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])})().catch(()=>null);
+const shaYomi=id=>shaU[id]??=(async()=>{const k=await shaKagi();if(!k)return'';const r=await fetch('kosen/'+id+'.bin');if(!r.ok)return'';const b=await r.arrayBuffer();return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12))],{type:'image/jpeg'}))})().catch(()=>'');
 let zy=0; // ずかんで見ていた場所。1つ見てから戻ったとき、同じ所を出す
 function zukan(modoru){if(!modoru)zy=0;const y=zy;ctl?.abort();erabuKata(null,1);men('zukan');const b=$('zukan');b.textContent='';b.append(bun(el('h2'),'｜古銭《こせん》ずかん'),bun(el('p',{class:'mi'}),`｜値段《ねだん》は ${Z.SHIRABETA}に ｜調《しら》べた、だいたいの ｜目安《めやす》だよ。`));
  for(const g in Z.GUN)b.append(bun(el('h3'),Z.GUN[g]),el('div',{class:'zf'},...Z.D.filter(x=>x.gun===g).map(x=>el('button',{type:'button',on:()=>{zy=scrollY;dasu(Z.kotae(x),Z.futsuu(x.na),{mi:x.na,zu:1})}},sha(x),bun(el('span'),x.na),bun(el('small'),Z.haba(x))))));
@@ -401,7 +404,7 @@ function dasu(r,q,o={}){
  if(r.kind==='shashin')return men('shashin');if(r.kind==='zukan')return zukan();const zk=r.kosen&&Z.D.find(x=>x.id===r.kosen);
  men('kotae');$('aidayo').hidden=!!(zk||r.e);const b=$('kotae');b.textContent='';b.append(bun(el('h2'),o.mi||q),batsuE(el('button',{type:'button',class:'batsu','aria-label':'けす',on:kesu})));
  if(r.e){const s=el('div',{class:'sora'},icon(r.e),r.e2?icon(r.e2):'',el('b',{},[r.hi,r.lo].filter(x=>x!=null).map(x=>x+'℃').join(' / ')));b.append(s)}
- if(zk){b.append(el('div',{class:'kz'},sha(zk),el('p',{},bun(el('span'),zk.na),bun(el('span',{class:'ikura'}),Z.haba(zk)))),...(SHACHUU[zk.id]?[bun(el('p',{class:'shachuu'}),SHACHUU[zk.id])]:[]),bun(el('p',{class:'txt'}),r.text),el('dl',{class:'shiru'},...[['｜時代《じだい》',zk.jidai],['｜材料《ざいりょう》',zk.sozai],['｜見分《みわ》け｜方《かた》',zk.mite],['まめ｜知識《ちしき》',zk.mame]].map(([a,c])=>el('div',{},bun(el('dt'),a),bun(el('dd'),c)))))}
+ if(zk){b.append(el('div',{class:'kz'},sha(zk),el('p',{},bun(el('span'),zk.na),bun(el('span',{class:'ikura'}),Z.haba(zk)))),...(SHACHUU[zk.id]?[(p=>{p.hidden=true;shaYomi(zk.id).then(u=>{p.hidden=!u});return p})(bun(el('p',{class:'shachuu'}),SHACHUU[zk.id]))]:[]),bun(el('p',{class:'txt'}),r.text),el('dl',{class:'shiru'},...[['｜時代《じだい》',zk.jidai],['｜材料《ざいりょう》',zk.sozai],['｜見分《みわ》け｜方《かた》',zk.mite],['まめ｜知識《ちしき》',zk.mame]].map(([a,c])=>el('div',{},bun(el('dt'),a),bun(el('dd'),c)))))}
  else b.append(bun(el('p',{class:'txt'}),r.text||'こう ｜書《か》くよ。'));
  if(r.kind==='nani')erabuKata('ookiku');
  if(r.kotoba?.length){const g=el('div',{class:'kotoba'});for(const w of r.kotoba){const n=el('b');if(w.yomi&&/[一-龠々]/.test(w.ji)&&st.yomi!=='futsuu')n.append(el('ruby',{},w.ji,el('rt',{},w.yomi)));else n.textContent=w.ji;g.append(el('button',{type:'button',on:()=>ookiku(w.ji,w.yomi)},n,el('span',{},...(w.imi?[bun(el('span',{class:'imi'}),w.imi)]:[]),el('span',{class:'miru'},enpitsu(),bun(el('span'),'｜書《か》き｜順《じゅん》を ｜見《み》る'),el('i',{},'›')))))}b.append(g)}
