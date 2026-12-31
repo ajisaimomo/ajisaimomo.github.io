@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>囲碁のどうが</title>
+<style>
+:root{--ink:#1d2b28;--sub:#43534f;--ground:#e4ebe6;--c:#e6b85c;--t:#33230a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:"BIZ UDPGothic","Noto Sans JP",sans-serif;padding:12px 16px 24px}
+.top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{font-size:24px;margin:0;line-height:1.6}
+rt{font-size:.52em;font-weight:400}
+.back{display:inline-grid;place-items:center;min-height:52px;padding:6px 18px;border-radius:14px;background:#21453f;color:#fff;font-size:18px;font-weight:700;text-decoration:none}
+#stage{width:min(100%,calc(68vh * 16 / 9));margin:0 auto;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+#stage iframe{display:block;width:100%;height:100%;border:0}
+#say{min-height:1.8em;margin:10px 4px;font-size:18px;line-height:1.8;font-weight:700}
+#list{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));background:var(--c);border-radius:22px;padding:12px}
+#list:empty{display:none}
+#list button{padding:0;border:5px solid #fff;border-radius:14px;background:#fff;cursor:pointer;overflow:hidden;aspect-ratio:16/9}
+#list button[aria-pressed=true]{border-color:#21453f}
+#list button:focus-visible,.back:focus-visible,#more:focus-visible{outline:4px solid #1d2b28;outline-offset:2px}
+#list img{display:block;width:100%;height:100%;object-fit:cover}
+#more{display:block;margin:14px auto 0;min-height:56px;padding:0 28px;border-radius:14px;border:3px solid #21453f;background:#fff;color:#21453f;font:inherit;font-size:18px;font-weight:700}
+#more[hidden]{display:none}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1><ruby>囲碁<rt>いご</rt></ruby>のどうが</h1>
+  <a class="back" href="../">もどる</a>
+</div>
+<div id="stage"><div id="player"></div></div>
+<p id="say" role="status">よみこみ<ruby>中<rt>ちゅう</rt></ruby>…</p>
+<div id="list"></div>
+<button type="button" id="more" hidden>もっと<ruby>見<rt>み</rt></ruby>る</button>
+<script>
+/* 見せるチャンネル。番号は、チャンネルのID(UC…)の先頭を UU に変えたもの(=そのチャンネルの動画ぜんぶ)。
+   新しい動画は自動で入ります。ファミリーリンクでは youtube-nocookie.com だけを承認し、youtube.com は承認しません。 */
+const LIST = "UUl4UWklKYTaUOZAhSJAprWQ"; // 日本棋院囲碁チャンネル【公式】
+const STEP = 24;
+const $ = id => document.getElementById(id);
+let player, ids = [], shown = 0, now = "";
+const say = h => { $("say").innerHTML = h; };
+const PICK = "<ruby>見<rt>み</rt></ruby>たい<ruby>絵<rt>え</rt></ruby>をおしてね";
+
+function add(){
+  ids.slice(shown, shown + STEP).forEach((id, i) => {
+    const b = document.createElement("button"), m = document.createElement("img");
+    b.type = "button"; b.dataset.id = id;
+    b.setAttribute("aria-label", (shown + i + 1) + "ばんめのどうが");
+    b.setAttribute("aria-pressed", "false");
+    m.loading = "lazy"; m.alt = ""; m.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
+    b.append(m);
+    b.onclick = () => { mark(id); say(""); player.loadVideoById(id); $("stage").scrollIntoView({block:"center"}); };
+    $("list").append(b);
+  });
+  shown = Math.min(ids.length, shown + STEP);
+  $("more").hidden = shown >= ids.length;
+}
+function mark(id){ now = id; document.querySelectorAll("#list button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id))); }
+$("more").onclick = add;
+
+function ready(){
+  let n = 0;
+  const t = setInterval(() => {
+    const got = player.getPlaylist && player.getPlaylist();
+    if (got && got.length){
+      clearInterval(t);
+      ids = got.slice(); add(); mark(ids[0]);
+      player.cueVideoById(ids[0]);   // 1本ずつにする。終わっても、次へ勝手に進まない
+      say(PICK);
+    } else if (++n > 40){ clearInterval(t); fail(); }
+  }, 250);
+}
+function fail(){ say("どうががひらけないよ。おうちの<ruby>人<rt>ひと</rt></ruby>に<ruby>見<rt>み</rt></ruby>せてね"); }
+function onState(e){
+  if (!shown) return;
+  if (e.data === 0) say("おしまい。" + PICK);
+  if (e.data === 1) say("");
+}
+function onError(){ if (shown) say("このどうがは、ここでは<ruby>見<rt>み</rt></ruby>られないよ。べつの<ruby>絵<rt>え</rt></ruby>をおしてね"); else fail(); }
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("player", { host:"https://www.youtube-nocookie.com",
+    playerVars:{ listType:"playlist", list:LIST, rel:0, hl:"ja", playsinline:1 },
+    events:{ onReady:ready, onStateChange:onState, onError:onError } });
+};
+const s = document.createElement("script");
+s.src = "https://www.youtube.com/iframe_api"; s.onerror = fail;
+document.head.append(s);
+setTimeout(() => { if (!player) fail(); else if (!shown) setTimeout(() => { if (!shown) fail(); }, 8000); }, 12000);
+</script>
+</body>
+</html>
