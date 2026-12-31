@@ -27,10 +27,29 @@ rt{font-size:.52em;font-weight:400}
 .shelf{background:var(--c);border-radius:22px;padding:10px 12px 14px;margin-bottom:14px}
 .shelf.b{background:#9cc7b4}.shelf.d{background:#a9c3e0}
 .shelf h2{margin:0 4px 8px;font-size:20px;line-height:1.8}
-.shelf div{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
-.shelf button{font:inherit;color:inherit;text-align:left;border:0;border-radius:16px;background:#fff;padding:10px 16px;min-height:92px;cursor:pointer}
-.shelf b{display:block;font-size:20px;line-height:1.8}
-.shelf small{display:block;font-size:16px;line-height:1.8;color:var(--sub)}
+.shelf div{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.shelf button{display:flex;flex-direction:column;font:inherit;color:inherit;text-align:left;border:0;border-radius:18px;background:#fff;padding:0;overflow:hidden;cursor:pointer}
+.shelf button:active{transform:scale(.98)}
+.big{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#21453f}
+.who{display:flex;gap:10px;align-items:flex-start;padding:8px 12px 12px}
+.face{flex:none;width:56px;height:56px;border-radius:50%;object-fit:cover;background:#dfe7e2}
+.shelf b{display:block;font-size:19px;line-height:1.7}
+.shelf small{display:block;font-size:15px;line-height:1.8;color:var(--sub)}
+#title{display:flex;gap:12px;align-items:center}
+.shelf.n{background:#f1c9b8}.shelf.m{background:#f3dfa6}.shelf.g{background:#cfc3e3}.shelf.w{background:#fff;border:3px solid #9cc7b4}
+.shelf .v b{font-size:16px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shelf .v{padding-bottom:8px}.shelf .v b,.shelf .v small{margin:6px 12px 0}
+.shelf .words{display:flex;flex-wrap:wrap;gap:10px}
+.shelf .words button{min-height:52px;padding:4px 18px;border-radius:26px;background:#e2f0e9;font-size:18px;font-weight:700;line-height:1.9;display:block}
+.shelf form{display:flex;gap:10px;margin-top:12px}
+.shelf input{flex:1;min-width:0;min-height:52px;font:inherit;font-size:18px;padding:0 14px;border:3px solid #9cc7b4;border-radius:14px;background:#fff;color:inherit}
+.shelf .go{min-height:52px;padding:0 22px;border-radius:14px;background:#21453f;color:#fff;font-size:18px;font-weight:700;display:block}
+.head{display:flex!important;justify-content:space-between;align-items:center}
+.shelf .all{padding:4px 16px;min-height:44px;border-radius:14px;font-size:16px;font-weight:700;display:block}
+#live{display:flex;gap:14px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;border:0;border-radius:22px;background:#fff;padding:12px;margin-bottom:14px}
+#live img{width:150px;aspect-ratio:16/9;object-fit:cover;border-radius:12px}
+#live b{display:block;font-size:20px;line-height:1.8}#live small{font-size:16px;line-height:1.7;color:var(--sub)}
+#live.on{background:#b3261e;color:#fff;cursor:pointer}#live.on small{color:#fff}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -39,13 +58,15 @@ rt{font-size:.52em;font-weight:400}
   <h1 id="title"></h1>
   <a class="back" id="back" href="../">もどる</a>
 </div>
-<div id="home"></div>
+<div id="home"><div id="top3"></div><div id="shelves"></div></div>
+<div id="find" hidden></div>
 <div id="watch" hidden>
   <div id="stage"></div>
   <p id="say" role="status"></p>
   <div id="list"></div>
   <button type="button" id="more" hidden></button>
 </div>
+<script src="douga.js"></script>
 <script>
 /* 見せるチャンネル。足すとき、へらすときは、この表だけを直します。
    list の番号は、チャンネルのID(UC…)の先頭を変えたもの。
@@ -63,6 +84,9 @@ const SHELVES = [
        足すときは、再生リスト PLNrKPnT2XIFI(51期)と PLJFoS6ucdwi8(52期リーグ)を見る。 */
     { key:"meijin", name:"名人戦《めいじんせん》", what:"七番勝負《ななばんしょうぶ》と、挑戦者《ちょうせんしゃ》を決《き》めるリーグ", ids:"DAOxfxiwZiw VZILDuvXDEU GGShzWXnf8M 3cKkUiMuFBA orjUWG4a5uk SuYbJ2zPqV4 H6mmZDtYgzc jELKI9pnSRg gbVURu0H_38 4YcTGsnsYlo GM4pG_zRwYY J1KLt45-zuQ vzpYAfGtIZE eY9RweGI1Nc JKdpg2-hdTc Gu_TM5Lfb2o Tld3ao-pw8o E3KtbUnu25Y" },
     { key:"ryu",   name:"柳時熏《りゅうしくん》プロ", what:"世界《せかい》の試合《しあい》の解説《かいせつ》と、早碁《はやご》", list:"UULFB_68-hQ56d9apO0zYcOC7Q" },
+    { key:"rido",  name:"rido channel", what:"新《あたら》しいプロの試合《しあい》を、毎日《まいにち》解説《かいせつ》", list:"UULFKKchhYzdJTHxHcCeiUnLEA" },
+    /* 韓国棋院のBADUK TV。日本語の字幕がある動画だけの番号(2026-12-31の時点)。足すときは再生リスト PLKfOb4jCyZ0w の [ENG/JPN/CHN SUB] を見る。 */
+    { key:"baduk", name:"韓国《かんこく》のBADUK TV", what:"世界《せかい》の試合《しあい》の名場面《めいばめん》。日本語《にほんご》の字幕《じまく》つき", sub:true, ids:"l83Bl7WVyxI X3Ge5WO1tNs QIjCD6ZsU7M hK4wqQcqmQE EJvFHYKZf00 LQ4GEqIcWus 8VfTyncZR20 kdTKv_Pvcn0 apjB_r6fEmA 9gdwA3nSiIM xB2GPqcbhyI B-heIuQyvPY y6EQt0q9IkI CuwfEHPm_zg GObve-W-j8c PZUVO4uWXKM wbhxuDtZEDM MVgtjMLWAqY" },
     { key:"gakusei", name:"大学生《だいがくせい》の大会《たいかい》", what:"全日本《ぜんにほん》の決勝《けっしょう》の中継《ちゅうけい》", list:"UUeFK8pkPsx4bCuXO96ytXTw" } ] },
   { name:"打《う》ちながら、考《かんが》えを話《はな》してくれる", cls:"b", items:[
     { key:"tobita",  name:"飛田早紀《とびたさき》プロ", what:"「攻《せ》める」「守《まも》る」を対局《たいきょく》で説明《せつめい》", list:"UULFNaxJ8F4E93MeqznsgB1mQA" },
@@ -71,7 +95,33 @@ const SHELVES = [
     { key:"sukeya", name:"いごすけや", what:"「なぜここに打《う》つの？」を順番《じゅんばん》に", list:"UULF3KVF-o87osnUV3jwcZ3L6A" },
     { key:"yanagisawa", name:"柳澤理志《やなぎさわさとし》プロ", what:"定石《じょうせき》と詰碁《つめご》の教室《きょうしつ》", list:"UULF9qDo2BvI1zzgcIptrbbqMA" },
     { key:"hikaru", name:"ひかるの囲碁《いご》", what:"石《いし》を取《と》る手筋《てすじ》のクイズ", list:"UULFcUPwvCVeX_UZ4WIalHRIcg" },
-    { key:"kou", name:"高\u200b先生《せんせい》", what:"級《きゅう》と段《だん》にわかれた手筋《てすじ》と死活《しかつ》", list:"UULFfo_xNLRnHdQuWQ4bPoXZNw" } ] } ];
+    { key:"kou", name:"高\u200b先生《せんせい》", what:"級《きゅう》と段《だん》にわかれた手筋《てすじ》と死活《しかつ》", list:"UULFfo_xNLRnHdQuWQ4bPoXZNw" },
+    { key:"sasaki", name:"佐々木柊真《ささきしゅうま》", what:"布石《ふせき》と、勝《か》つための考《かんが》え方《かた》", list:"UULFNz_CKjnjEJgGCIrbnusPig" },
+    { key:"okao", name:"okao囲碁研究所《いごけんきゅうじょ》", what:"定石《じょうせき》とサバキ。段《だん》の人《ひと》むけ", list:"UULFDEjIxWEq92knFLKw-GwYhw" },
+    /* 洪道場は、形勢判断の講座(第1回から)と棋譜検討だけ。お知らせやイベントの動画を外すため、番号で並べる。 */
+    { key:"hong", name:"洪道場《ほんどうじょう》", what:"「これって何目《なんもく》？」形勢判断《けいせいはんだん》の講座《こうざ》", ids:"EAIpzpe0f7U 2KUQJxBfd_E DoY4UV1jqKk 047H9cqe7cg PX21NguANMU 6m0dKtMYYHk TTrEgUNZwSI am5J-JX5yEQ YuG8nZpw6Mw Ks7ECbSmB8I PoHkkp1dEPE VPOcio6PC8s oAeOnVIXl8Y EdJXg5NwamQ RjUWt4Lzkcs R5uR5ap-Gk0 zEJio0FlAXg" },
+    { key:"company", name:"囲碁《いご》カンパニー", what:"詰碁《つめご》と棋譜解説《きふかいせつ》の講座《こうざ》", list:"PLZrrF_gs4LAOcN0l5u31n0eTYVlEWzkdJ" } ] } ];
+/* カードの絵。[見本にする動画の番号, チャンネルの顔の絵]。絵はYouTubeから直接出す。出なくなったら、ここを新しいものに替える。 */
+const E = {
+  kiin:["NwvOFtsmRp0","ytc/AIdro_k6NQT3Q33jnT37O1NoQ4DlE_4ZgIBMFDQFY88ssdh7oh4"],
+  meijin:["DAOxfxiwZiw","f_j8kbtjyp4bMh4zVmbrhoHMnf1HDQI9oH5mR3VXFdTF4gSTEpxBVl183AjluORAYNb5xNVB"],
+  ryu:["8RA7i9cBQkU","vz1MLhBevuf39KQrOhT0wRizOgqTknXuohPSdi0jbiXIzM66WBQ0mJG5I4Hc3GvKh2Ha9hN9Hw"],
+  rido:["N6FaMTWNRKA","aQ9PqI10S9Soo1wpdtd4MNaB4-kn2zpjNiL6_sc8ivzctfkXdFIuJPrLUZjtsIO9L10C9UFVsw"],
+  baduk:["l83Bl7WVyxI","w7TGpBPxn7ZAq4QekKH_1g6p88AREEmG2xGw-t3kXO7B27_9oWuFpZ33x3JJE9DkRShFfNc4mtw"],
+  gakusei:["BAZw8e0-MtA","ytc/AIdro_l3Bz6doyOqmxnbxC7YTPEYDkB4EqydIAMsbEUjvC3cQlxG46o"],
+  tobita:["6Fzk6GKNYvQ","ytc/AIdro_me1pk9Uwfd8L3yht30XArchhy3onSy_Ofu5WoIwWQl6Q"],
+  takayama:["3vQRA10EeH0","flBNPw2glGxxsliS-cNaef26ZiwEOs5VORijaddGEtvjOzSQODB0yqUyz-WdtWYwJLtwGRXQQw"],
+  sukeya:["BscCiCmxrNg","TIuaH-2UrsWJeiESIDeUHaGzScTz1kMT9kUMCbVd7ZGgcVeWDtiwZ8gSiYVmXu8mXrNxyCgB"],
+  yanagisawa:["cP8xcBbgkSk","yY1RdyanczdkUp5btfDrwXMGSMZgRHOZlqey0h87rzVoDPEtLua_9ArptCd9Remnmrdh5-6P"],
+  hikaru:["37jbPJDezKM","S2SnbhiDMM34b0R_kyMIIq2pb1DWOIfKMLzChe-SF_amuYoQswCn16xAsogNHcxt-KO9xiq6Og"],
+  kou:["EA5LfELm9uw","ytc/AIdro_kgfj3sXL7QdHBDyA2f8HdtiNVar2N_9_ScguSj94lygQ"],
+  sasaki:["GUMTibqmz0I","7vevH6hv_vGs5HGIXmDCkL6UCXolRvXVB_tCgPmBrm7ouMCOEFeCUdWZgsP-JMdImLzTAkH17Ug"],
+  okao:["4Bct0v9BKjw","g9cErBXEw2cvbV9uAAJgaZ6ytfMuF4Bpt_JZ4AbUZ6PgIS60RqCQtTfM1qPc69z40ft30gBzsg"],
+  hong:["EAIpzpe0f7U","jcmDu8qrc9jdx_mUXq-cWxhLkCYcmj91hmO3b02DYusHdWFw8lMQIVIFah3Fvej7XrsgchWC"],
+  company:["FeTooXSskhw","bgaf-C6eLQVLgemHTMu4TJjxvxHt5xNWv9_rKFkEVa-BsxNajn0gi8aSOSCYfxf4OfZSSs3K"]
+};
+const pic = id => "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+const face = k => "https://yt3.googleusercontent.com/" + E[k][1] + "=s176-c-k-c0x00ffffff-no-rj";
 const STEP = 24;
 const $ = id => document.getElementById(id);
 const K = "[\\u4e00-\\u9fff々]+";
@@ -87,14 +137,92 @@ SHELVES.forEach(s => {
   box.className = "shelf " + s.cls; h.innerHTML = ruby(s.name);
   s.items.forEach(c => {
     const b = document.createElement("button"); b.type = "button";
-    b.innerHTML = "<b>" + ruby(c.name) + "</b><small>" + ruby(c.what) + "</small>";
+    b.innerHTML = '<img class="big" alt="" src="' + pic(E[c.key][0]) + '"><span class="who"><img class="face" alt="" src="' + face(c.key) + '"><span><b>' + ruby(c.name) + "</b><small>" + ruby(c.what) + "</small></span></span>";
+    b.querySelectorAll("img").forEach(m => { m.onerror = () => { m.style.visibility = "hidden"; }; });
     b.onclick = () => { location.hash = c.key; };
     g.append(b);
   });
-  box.append(h, g); $("home").append(box);
+  box.append(h, g); $("shelves").append(box);
 });
 
-let player = null, ids = [], shown = 0, turn = 0, api = false, apiNG = false;
+/* ---- 上の段: 生中継、もう一回見る、新しい動画、言葉でさがす ---- */
+const DG = window.DOUGA || { up:[], v:{} };
+const ALL = [], BY = {};
+SHELVES.flatMap(s => s.items).forEach(c => (DG.v[c.key] || []).forEach((x, i) => { const o = { id:x[0], t:x[1], d:x[2] || "", k:c, i }; ALL.push(o); BY[o.id] = o; }));
+const UP = {}; DG.up.forEach(x => { UP[x[0]] = Date.parse(x[1]); });
+const mada = id => UP[id] > Date.now() + 6e5;      // まだ始まっていない生中継は、ほかの一覧に出さない
+/* 見た記録。このタブレットの中だけに残る(どこにも送らない) */
+const MEM = "igo-douga-mita";
+const mita = () => { try { return JSON.parse(localStorage.getItem(MEM)) || []; } catch (e) { return []; } };
+function oboeru(id){
+  if (!id) return;
+  const a = mita(), old = a.find(x => x.id === id) || { id, n:0 };
+  const d = player.getVideoData && player.getVideoData();
+  old.t = (BY[id] || {}).t || (d && d.video_id === id && d.title) || old.t || ""; old.n++; old.at = Date.now();
+  try { localStorage.setItem(MEM, JSON.stringify([old, ...a.filter(x => x.id !== id)].slice(0, 200))); } catch (e) {}
+}
+const WORDS = ["本因坊戦《ほんいんぼうせん》","名人戦《めいじんせん》","棋聖戦《きせいせん》","天元戦《てんげんせん》","王座戦《おうざせん》","詰碁《つめご》","手筋《てすじ》","定石《じょうせき》","布石《ふせき》","一力遼《いちりきりょう》","芝野虎丸《しばのとらまる》","井山裕太《いやまゆうた》","仲邑菫《なかむらすみれ》","上野愛咲美《うえのあさみ》"];
+const days = d => Math.round((new Date(new Date().toDateString()) - new Date(d + "T00:00:00")) / 864e5);
+const itsu = d => { const n = days(d); return n <= 0 ? "きょう" : n === 1 ? "きのう" : n < 14 ? n + "日《にち》まえ" : +d.slice(5, 7) + "月《がつ》" + +d.slice(8) + "日《にち》"; };
+const GAME = ["kiin", "meijin", "rido", "ryu", "gakusei"];
+const rank = o => GAME.includes(o.k.key) ? 0 : 1;
+const byDate = (a, b) => b.d.localeCompare(a.d) || rank(a) - rank(b) || a.i - b.i;
+const SETS = {
+  again:() => ({ title:"もう一回《いっかい》見《み》る", v:mita().map(x => ({ id:x.id, t:x.t, s:x.n + "回《かい》見《み》たよ" })) }),
+  "new":() => ({ title:"新《あたら》しい動画《どうが》", v:ALL.filter(o => o.d && days(o.d) <= 14 && !mada(o.id)).sort(byDate).map(o => ({ id:o.id, t:o.t, s:itsu(o.d) + "　" + o.k.name })) }),
+  /* 試合だけ。中継のチャンネルか、題に「○○ vs ○○」とあるもの */
+  siai:() => ({ title:"新《あたら》しい試合《しあい》", v:ALL.filter(o => o.d && days(o.d) <= 30 && !mada(o.id) && !/雑談/.test(o.t) && (["kiin", "meijin", "gakusei"].includes(o.k.key) || / vs /.test(o.t))).sort(byDate).map(o => ({ id:o.id, t:o.t, s:itsu(o.d) + "　" + o.k.name })) }),
+  q:w => ({ title:"「" + w + "」の動画《どうが》", v:ALL.filter(o => w.split(/[\s　]+/).every(p => o.t.toLowerCase().includes(p.toLowerCase())) && !mada(o.id)).sort((a, b) => rank(a) - rank(b) || a.i - b.i).map(o => ({ id:o.id, t:o.t, s:o.k.name })) })
+};
+const safe = t => t.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";");
+function card(x){
+  const b = document.createElement("button"); b.type = "button"; b.className = "v";
+  b.innerHTML = '<img class="big" alt="" loading="lazy" src="' + pic(x.id) + '"><b>' + safe(x.t) + "</b><small>" + ruby(x.s) + "</small>";
+  b.onclick = () => { location.hash = "v=" + x.id; };
+  return b;
+}
+function band(cls, title, list, all){
+  const box = document.createElement("section"), h = document.createElement("div"), g = document.createElement("div");
+  box.className = "shelf " + cls; h.className = "head"; h.innerHTML = "<h2>" + ruby(title) + "</h2>";
+  if (all){ const a = document.createElement("button"); a.type = "button"; a.className = "all"; a.innerHTML = ruby("ぜんぶ見《み》る"); a.onclick = () => { location.hash = all; }; h.append(a); }
+  g.append(...list.map(card)); box.append(h, g); return box;
+}
+function top3(){
+  const t = $("top3"); t.textContent = "";
+  const now = Date.now(), L = DG.up.map(x => ({ id:x[0], at:Date.parse(x[1]), t:x[2] })).sort((a, b) => a.at - b.at);
+  const on = L.find(x => now > x.at - 6e5 && now < x.at + 11 * 36e5), next = L.find(x => x.at > now), l = on || next;
+  if (l){
+    const b = document.createElement(on ? "button" : "div"), d = new Date(l.at); b.id = "live"; if (on) b.className = "on";
+    const day = (d.getMonth() + 1) + "月《がつ》" + d.getDate() + "日《にち》(" + "日月火水木金土"[d.getDay()] + ") " + d.getHours() + "時《じ》から";
+    b.innerHTML = '<img alt="" src="' + pic(l.id) + '"><span><b>' + ruby(on ? "きょうの生中継《なまちゅうけい》。おして見《み》る" : "つぎの生中継《なまちゅうけい》は " + day) + "</b><small>" + safe(l.t) + "</small></span>";
+    if (on) b.onclick = () => { location.hash = "v=" + l.id; };
+    t.append(b);
+  }
+  const m = SETS.again().v, s = SETS.siai().v, n = SETS["new"]().v.filter(x => !s.some(y => y.id === x.id));
+  if (m.length) t.append(band("g", "もう一回《いっかい》見《み》る", m.slice(0, 4), m.length > 4 && "again"));
+  if (s.length) t.append(band("n", "新《あたら》しい試合《しあい》", s.slice(0, 4), s.length > 4 && "siai"));
+  if (n.length) t.append(band("m", "新《あたら》しい動画《どうが》", n.slice(0, 4), n.length > 4 && "new"));
+  if (!ALL.length) return;
+  const w = document.createElement("section"), g = document.createElement("div"), f = document.createElement("form");
+  w.className = "shelf w"; w.innerHTML = "<h2>" + ruby("言葉《ことば》でさがす") + "</h2>"; g.className = "words";
+  WORDS.forEach(x => { const b = document.createElement("button"); b.type = "button"; b.innerHTML = ruby(x); b.onclick = () => { location.hash = "q=" + encodeURIComponent(plain(x)); }; g.append(b); });
+  f.innerHTML = '<input id="kotoba" aria-label="さがす言葉" placeholder="じぶんで言葉を入れる" autocomplete="off"><button class="go">さがす</button>';
+  f.onsubmit = e => { e.preventDefault(); const v = $("kotoba").value.trim(); if (v) location.hash = "q=" + encodeURIComponent(v); };
+  w.append(g, f); t.append(w);
+}
+let from = "", fromList = [];
+const FIND_STEP = 40;
+function find(set, hash){
+  const box = $("find"); box.textContent = ""; from = hash; fromList = set.v.map(x => x.id);
+  if (!set.v.length){ box.innerHTML = '<p style="font-size:20px">' + ruby("見《み》つからなかったよ。べつの言葉《ことば》でさがしてね") + "</p>"; return; }
+  const b = band("n", set.v.length + "本《ほん》あるよ", set.v.slice(0, FIND_STEP)), g = b.lastChild; let n = FIND_STEP; box.append(b);
+  if (set.v.length > n){
+    const m = document.createElement("button"); m.type = "button"; m.className = "all"; m.style.margin = "14px auto 0"; m.innerHTML = ruby("もっと見《み》る");
+    m.onclick = () => { g.append(...set.v.slice(n, n += FIND_STEP).map(card)); if (n >= set.v.length) m.remove(); }; b.append(m);
+  }
+}
+
+let cur = "", noted = "", player = null, ids = [], shown = 0, turn = 0, api = false, apiNG = false;
 
 function add(){
   ids.slice(shown, shown + STEP).forEach((id, i) => {
@@ -104,7 +232,7 @@ function add(){
     b.setAttribute("aria-pressed", "false");
     m.loading = "lazy"; m.alt = ""; m.src = "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
     b.append(m);
-    b.onclick = () => { mark(id); say(""); player.loadVideoById(id); $("stage").scrollIntoView({block:"center"}); };
+    b.onclick = () => { cur = id; noted = ""; mark(id); say(""); player.loadVideoById(id); $("stage").scrollIntoView({block:"center"}); };
     $("list").append(b);
   });
   shown = Math.min(ids.length, shown + STEP);
@@ -119,17 +247,25 @@ function close(){
   $("stage").textContent = ""; $("list").textContent = ""; $("more").hidden = true;
 }
 function show(){
-  const c = SHELVES.flatMap(s => s.items).find(x => "#" + x.key === location.hash);
+  const tag = decodeURIComponent(location.hash.slice(1)), c = SHELVES.flatMap(s => s.items).find(x => x.key === tag);
+  const set = ["again", "new", "siai"].includes(tag) ? SETS[tag]() : tag.startsWith("q=") ? SETS.q(tag.slice(2)) : null;
+  const vid = /^v=[\w-]{11}$/.test(tag) && (BY[tag.slice(2)] || UP[tag.slice(2)] || mita().some(x => x.id === tag.slice(2))) ? tag.slice(2) : "";
   close();
-  $("home").hidden = !!c; $("watch").hidden = !c;
-  $("title").innerHTML = ruby(c ? c.name : "囲碁《いご》のどうが");
-  document.title = c ? plain(c.name) + " | 囲碁のどうが" : "囲碁のどうが";
-  $("back").innerHTML = c ? ruby("ほかを見《み》る") : "もどる";
-  $("back").href = c ? "#" : "../";
+  const home = !c && !set && !vid;
+  $("home").hidden = !home; $("find").hidden = !set; $("watch").hidden = !c && !vid;
+  const name = c ? c.name : set ? set.title : vid ? (BY[vid] ? BY[vid].k.name : "囲碁《いご》の動画《どうが》") : "どれを見《み》る？";
+  const k = c || (vid && BY[vid] && BY[vid].k);
+  $("title").innerHTML = (k ? '<img class="face" alt="" src="' + face(k.key) + '">' : "") + "<span>" + ruby(safe(name)) + "</span>";
+  document.title = home ? "囲碁のどうが" : plain(name) + " | 囲碁のどうが";
+  $("back").innerHTML = home ? "もどる" : ruby("ほかを見《み》る");
+  $("back").href = home ? "../" : "#";
   scrollTo(0, 0);
+  if (home){ from = ""; fromList = []; top3(); }
+  if (set) find(set, location.hash.slice(1));
   if (c) open_(c);
+  if (vid) open_({ one:vid, sub:BY[vid] && BY[vid].k.sub, ids:[vid, ...fromList.filter(x => x !== vid)].join(" ") });
 }
-$("back").onclick = e => { if (location.hash.length > 1){ e.preventDefault(); location.hash = ""; } };
+$("back").onclick = e => { if (location.hash.length > 1){ e.preventDefault(); location.hash = location.hash.startsWith("#v=") ? from : ""; } };
 
 function open_(c){
   if (apiNG) return say(NG);
@@ -138,9 +274,9 @@ function open_(c){
   const me = turn, box = document.createElement("div"); $("stage").append(box);
   const mine = f => e => { if (me === turn) f(e); };
   player = new YT.Player(box, { host:"https://www.youtube-nocookie.com",
-    playerVars: c.ids ? { rel:0, hl:"ja", playsinline:1 } : { listType:"playlist", list:c.list, rel:0, hl:"ja", playsinline:1 },
+    playerVars: c.ids ? { rel:0, hl:"ja", playsinline:1, ...(c.sub ? { cc_load_policy:1, cc_lang_pref:"ja" } : {}) } : { listType:"playlist", list:c.list, rel:0, hl:"ja", playsinline:1 },
     events:{
-      onStateChange: mine(e => { if (!shown) return; if (e.data === 0) say("おしまい。" + PICK); if (e.data === 1) say(""); }),
+      onStateChange: mine(e => { if (!shown) return; if (e.data === 0) say("おしまい。" + PICK); if (e.data === 1){ say(""); if (noted !== cur){ noted = cur; oboeru(cur); } } }),
       onError: mine(() => { if (shown) say("このどうがは、いまは見《み》られないよ。べつの絵《え》をおしてね"); }) } });
   let n = 0;
   const t = setInterval(() => {
@@ -148,9 +284,9 @@ function open_(c){
     const got = c.ids ? (player.cueVideoById && c.ids.split(" ")) : (player.getPlaylist && player.getPlaylist());
     if (got && got.length){
       clearInterval(t);
-      ids = got.slice(); add(); mark(ids[0]);
-      player.cueVideoById(ids[0]);        // 1本ずつにする。終わっても、次へ勝手に進まない
-      say(PICK);
+      ids = got.filter(x => !mada(x)); if (!ids.length) ids = got.slice(); add(); mark(ids[0]); cur = ids[0]; noted = "";
+      player[c.one ? "loadVideoById" : "cueVideoById"](ids[0]);   // 1本ずつにする。終わっても、次へ勝手に進まない
+      say(c.one ? "" : PICK);
     } else if (++n > 60){ clearInterval(t); say(NG); }
   }, 250);
 }
