@@ -197,11 +197,11 @@ const UTSU_L = [   // 囲碁を打つ。いちばん前に、家の囲碁アプ�
 const TYPING = { img:"e/simple.jpg", name:"腕《うで》だめし", url:"#renshu" };
 const ASOBI = "https://asobi-dougu-h6t2.pages.dev/";      // 無料サイト。外へのリンクがある最初の画面でなく、使う所をじかにひらく
 const RENSHU = [  // 腕だめし
-  { i:"on", c:"#ffd766", name:"50音《おん》タイピング", what:"ローマ字《じ》で打《う》つ", url:ASOBI + "typing/" },
+  { i:"on", c:"#ffd766", name:"50音《おん》タイピング", what:"ローマ字《じ》で打《う》つ", url:ASOBI + "?kara=mae#typing-aso" },
   { img:"e/simple.jpg", c:"#2f7d4e", name:"英単語《えいたんご》ゆうしゃ", what:"英語《えいご》のつづりを打《う》つ", url:"https://eitango-simple-ax7y.pages.dev/" },
-  { i:"kakij", c:"#ffb090", name:"書《か》き順《じゅん》", what:"ひらがなとカタカナ", url:ASOBI + "kakijun/" },
-  { i:"card", c:"#e0559f", name:"神経衰弱《しんけいすいじゃく》", what:"英単語《えいたんご》のカード", url:ASOBI + "#shinkei" },
-  { em:"🎧", c:"#cfe8fb", name:"英文《えいぶん》の読《よ》み上《あ》げ", what:"英語《えいご》の文《ぶん》を声《こえ》で聞《き》く", url:ASOBI + "#eibun" },
+  { i:"kakij", c:"#ffb090", name:"書《か》き順《じゅん》", what:"ひらがなとカタカナ", url:ASOBI + "?kara=mae#kakijun-aso" },
+  { i:"card", c:"#e0559f", name:"神経衰弱《しんけいすいじゃく》", what:"英単語《えいたんご》のカード", url:ASOBI + "?kara=mae#shinkei" },
+  { em:"🎧", c:"#cfe8fb", name:"英文《えいぶん》の読《よ》み上《あ》げ", what:"英語《えいご》の文《ぶん》を声《こえ》で聞《き》く", url:ASOBI + "?kara=mae#eibun" },
 ];
 const TANO = [    // お楽しみ
   { i:"tano", c:"#ffe0ea", name:"言葉《ことば》あそび", what:"だじゃれ、回文《かいぶん》、さかさま言葉《ことば》", url:"asobu/index.html#tano" },
@@ -307,7 +307,8 @@ $("mi").innerHTML = "<b>" + ruby("囲碁《いご》を見《み》る") + "</b>
 $("gs").innerHTML = "<b>" + ruby("調《しら》べる") + "</b>" + SHIRA; $("gk").innerHTML = "<b>" + ruby("漢字《かんじ》") + "</b>" + KANA;
 $("ty").innerHTML = '<img alt="" src="' + TYPING.img + '"><span>' + ruby(TYPING.name) + "</span>"; $("ty").href = TYPING.url; soto($("ty"));
 IC.nefuda = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12v18l27 27a5 5 0 007 0l15-15a5 5 0 000-7L30 8H12a4 4 0 00-4 4z" fill="#ff8b5e"/><circle cx="19" cy="19" r="4.500" fill="#fff"/><g transform="rotate(45 36 36)" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"><path d="M28 25l8 10 8-10M36 35v13M29 37h14M29 43h14"/></g></svg>';
-const fuda = x => soto(el("a", { class:"t", href:x.url, h:'<span class="i" style="--c:' + x.c + '">' + (x.img ? '<img alt="" src="' + x.img + '">' : x.i ? IC[x.i] : x.em) + "</span><b>" + ruby(x.name) + "</b>" + (x.what ? "<small>" + ruby(x.what) + "</small>" : "") }));
+/* 無料サイトへの札だけ、来た所(ひろばの最初の住所だけ)を伝える。むこうの「もどる」で帰るため */
+const fuda = x => soto(el("a", { class:"t", href:x.url, ...(x.url.startsWith(ASOBI) ? { referrerpolicy:"origin" } : {}), h:'<span class="i" style="--c:' + x.c + '">' + (x.img ? '<img alt="" src="' + x.img + '">' : x.i ? IC[x.i] : x.em) + "</span><b>" + ruby(x.name) + "</b>" + (x.what ? "<small>" + ruby(x.what) + "</small>" : "") }));
 $("ta").innerHTML = IC.tano + "<span>" + ruby("お楽《たの》しみ") + "</span>"; $("ta").href = "#tanoshimi"; $("tal").append(...TANO.map(fuda)); put("tah", "お楽《たの》しみ");
 put("pg", "PlayGoの中継《ちゅうけい》"); put("plh", "おうちの人《ひと》に聞《き》いてから、いっしょに見《み》てね"); put("plp", "プロの試合《しあい》を見《み》るところだよ。ここで打《う》つのは、13歳《さい》になってから。"); put("plno", "やめる"); $("plgo").innerHTML = "<span>" + ruby("いっしょに見《み》る") + "</span>";
 $("pg").onclick = () => $("play").showModal(); $("plno").onclick = () => $("play").close(); $("plgo").onclick = () => $("play").close(); soto($("plgo"));
