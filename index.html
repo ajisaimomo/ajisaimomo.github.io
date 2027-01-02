@@ -135,6 +135,15 @@ dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px soli
 .kj path{fill:none;stroke:#1b2430;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .moto dd,.kami dd{white-space:pre-line}.w5 .bt[aria-pressed=true],.rei .bt[aria-pressed=true]{background:#0b5fc4;color:#fff}.w5,.rei{gap:8px}.w5 .bt,.rei .bt{min-height:50px;padding-top:6px;padding-bottom:6px}.rei{padding:8px;border-radius:22px;background:#f1f6fd}.rei .bt{background:#fff}
+.tate{display:inline-grid;grid-template-columns:minmax(min-content,1fr) auto minmax(min-content,1fr);gap:8px;align-items:center;font-family:"BIZ UDPGothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;line-height:1.3;max-width:100%}
+.tate .kj{font-size:96px;line-height:1.15;grid-column:2}.tate .on,.tate .ku{writing-mode:vertical-rl;font-family:"Maru","BIZ UDGothic","Noto Sans JP",sans-serif;font-size:22px;line-height:1.35;height:6.4em;text-align:start;font-weight:800}.tate .on{justify-self:end;grid-column:1}.tate .ku{justify-self:start;grid-column:3}
+.tate.oi .ku{height:10.5em}#kou .tate.oi .kj{font-size:84px}
+.tate .on>span,.tate .ku>span{display:inline-block;white-space:nowrap;margin-block-end:0;margin-inline-end:.8em}.tate i{font-style:normal;font-weight:400;color:var(--sub)}
+@media (max-width:620px){.kt .tate .on,.kt .tate .ku{font-size:20px;height:10.5em}}
+#kou .c>button:first-child{display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+#kou .c{container-type:inline-size}@container (max-width:310px){#kou .tate{gap:4px}#kou .tate .kj{font-size:84px}#kou .tate .on,#kou .tate .ku{font-size:20px;line-height:1.25}}@container (max-width:280px){#kou .tate .kj,#kou .tate.oi .kj{font-size:64px}#kou .tate .on,#kou .tate .ku{font-size:18px;line-height:1.2}}
+.soba{display:none;writing-mode:vertical-rl;font-size:30px;line-height:1.5;font-weight:700;max-height:70vh}.soba>span>span{display:inline-block;white-space:nowrap;margin-inline-end:.6em}.soba i{font-style:normal;font-weight:400;color:var(--sub)}
+@media (min-aspect-ratio:5/4){#dai .in{grid-template-columns:1fr auto 1fr}#dai .in>*{grid-column:1/4}#dai #ji{grid-column:2;grid-row:1}#dai .soba{display:block;grid-row:1;align-self:center}#dai #sobaon{grid-column:1;justify-self:end;margin-right:14px}#dai #sobaku{grid-column:3;justify-self:start;margin-left:14px}#yomi .yokoy{display:none}}
 </style>
 </head>
 <body>
@@ -176,7 +185,7 @@ dialog input{width:100%;font:inherit;font-size:24px;padding:12px;border:3px soli
 <dialog id="play"><h3 id="plh"></h3><p id="plp"></p><div class="brow"><button type="button" id="plno"></button><a class="ok" id="plgo" href="https://www.playgo.gg/ja/igo-chukei"></a></div></dialog>
 <dialog id="dai" aria-labelledby="yomi"><div class="in">
   <div class="due"><p id="yomi"></p><button type="button" id="tojiru"></button></div>
-  <svg id="ji" viewBox="0 0 109 109" role="img"></svg>
+  <div class="soba" id="sobaon"></div><svg id="ji" viewBox="0 0 109 109" role="img"></svg><div class="soba" id="sobaku"></div>
   <div class="dsh"><button type="button" id="mae"></button><button type="button" id="ikkaku"></button><span id="tede" hidden><button type="button" id="mo1"></button><button type="button" id="su1"></button></span><button type="button" class="one" id="kaki"></button><button type="button" id="tsugi"></button></div>
   <small id="shiryou"></small></div></dialog>
 <dialog id="sos"><p id="sosp"></p><ul id="sosl"></ul><button type="button" class="bt go" id="sost"></button></dialog>
@@ -530,6 +539,7 @@ put("mist", "とじる"); $("mist").onclick = () => $("miseru").close();
 /* ---- 漢字。字の形と読みは kanji/ のファイルから。AIも、外への通信も使わない ---- */
 let S = null, Y = null, M = {}, two = false, moji = [], ix = 0, ka = -1, ti = 0, ima = "", lock = null;
 fetch("kanji/imi2.json").then(r => r.json()).then(j => { M = j; }).catch(() => {});
+let IMIJI = {}; fetch("kanji/imi-ji.json").then(r => r.json()).then(j => { IMIJI = j; }).catch(() => {});      // 漢字1字の意味(常用漢字)。M に無い字だけ、ここから出す
 const yomikomu = async n => { const [a, b] = await Promise.all(["strokes", "yomi"].map(f => fetch("kanji/" + f + n + ".json").then(r => { if (!r.ok) throw 0; return r.json(); })));
   S = new Map([...S || [], ...a]); Y = new Map([...Y || [], ...b.map(x => [x[0], x])]); };
 const word = () => $("kotoba").value.normalize("NFKC").trim();
@@ -627,7 +637,7 @@ async function sagase(){
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.500-5.500L16 4l4 4L9.500 18.500z" fill="#ffd043" stroke="currentColor" stroke-width="1.500"/><path d="M4 20l1-3.500 2.500 2.500z" fill="currentColor"/></svg>';
 /* 意味。M と AIM は [読み, 意味(ふりがなつき), AIなら1] */
 const MOTT = {}, kanaY = t => String(t || "").replace(/[一-龠々]+《([^》]*)》/g, "$1"), seiri = t => window.Kiku ? Kiku.totonoeru(t).replace(/｜/g, "") : String(t || "");
-const imi0 = w => M[w] || AIM[w], imi1 = w => (imi0(w) || [])[1] || "", yomuI = w => { const t = () => yomu((imi0(w)[0] ? imi0(w)[0] + "。" : "") + kanaY(imi1(w) + (MOTT[w] || ""))); return M[w] ? koeDasu(w, () => MOTT[w] && yomu(kanaY(MOTT[w])), t) : t(); };
+const imi0 = w => M[w] || IMIJI[w] || AIM[w], imi1 = w => (imi0(w) || [])[1] || "", yomuI = w => { const t = () => yomu((imi0(w)[0] ? imi0(w)[0] + "。" : "") + kanaY(imi1(w) + (MOTT[w] || ""))); return M[w] && !M[w][3] ? koeDasu(w, () => MOTT[w] && yomu(kanaY(MOTT[w])), t) : t(); };
 /* 相棒の決まったことば。先に作った声で、字と同じことを言う。札やボタンをおしたときだけ。「音を出さない」にもできる */
 let aisatsu = false, OTO = true; try { OTO = localStorage.getItem("hiroba-oto") !== "0"; } catch (e) {}
 const otoJunbi = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) {} };
@@ -637,13 +647,15 @@ async function koeAi(id){ if (!OTO) return; yomuna(); otoJunbi(); const n = kon,
 function koeErabu(w, ai){ const d = el("dialog", { id:"koed", "aria-label":"声をえらぶ" }), g = el("div", { class:"koeg" }), b = KOES.map(([v, n, c]) => el("button", { type:"button", class:"koeb", "aria-pressed":String(v === KON && (!ai || OTO)), on:() => { KON = v; try { localStorage.setItem(KOK, v); if (ai) localStorage.setItem("hiroba-oto", "1"); } catch (e) {} if (ai) OTO = true; b.forEach((x, i) => x.setAttribute("aria-pressed", String(!!KOES[i] && KOES[i][0] === v))); yomuna(); ai ? koeAi(jikan()) : yomuI(w); otoMei(); }, h:KOE + "<b>" + ruby(n) + "</b><small>" + esc(c) + "</small>" }));
   if (ai){ const x = el("button", { type:"button", class:"koeb nashi", "aria-pressed":String(!OTO), h:"<b>" + ruby("音《おと》を出《だ》さない") + "</b>", on:() => { OTO = false; try { localStorage.setItem("hiroba-oto", "0"); } catch (e) {} yomuna(); b.forEach(y => y.setAttribute("aria-pressed", String(y === x))); otoMei(); } }); b.push(x); }
   g.append(...b); d.append(el("h3", { h:ruby("声《こえ》をえらぶ") }), g, el("div", { class:"gy" }, bt("これにする", () => d.close(), "go"))); d.onclose = () => { yomuna(); d.remove(); }; d.onclick = e => { if (e.target === d) d.close(); }; document.body.append(d); d.showModal(); }
+/* 漢字1字の左に音読み(カタカナ)、右に訓読み(ひらがな。送りがなは細い字)を、縦書きで置く */
+const tate = w => { const r = IMIJI[w]; if (!r || !r[3]) return ""; const s = (c, a) => "<span class=\"" + c + "\">" + a.map(x => { const i = x.indexOf("."); return "<span>" + (i < 0 ? esc(x) : esc(x.slice(0, i)) + "<i>" + esc(x.slice(i + 1)) + "</i>") + "</span>"; }).join("") + "</span>"; return "<span class=\"tate" + (r[4].join("").length > 16 ? " oi" : "") + "\">" + s("on", r[3]) + "<span class=\"kj\">" + esc(w) + "</span>" + s("ku", r[4]) + "</span>"; };
 const kakij = w => el("button", { type:"button", class:"bt go t", on:() => hiraku(w), h:PEN + "<span>" + ruby("書《か》き順《じゅん》を見《み》る") + "</span>" });
 const hiraY = y => String(y || "").replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 /* 言葉の上に読みを付ける。送りがなには付けない */
 function furiW(w, y){ y = hiraY(y); const m = w.match(/^([一-龠々]+)([ぁ-ん]*)$/); return m && y.endsWith(m[2]) && y.length > m[2].length ? m[1] + "《" + y.slice(0, y.length - m[2].length) + "》" + m[2] : w; }
 function kotae(w, y){                            // 前の「きいてみよう」と同じ。まず字と読みと意味だけを出す
   ima = w; narabe([]); $("sasoi").hidden = true; const g = $("kt"), j = el("p", { class:"ji" }), im = el("p", { class:"im" }), b = el("div", { class:"gy" });
-  const kaku = () => { const m = imi0(w); put(j, furiW(w, (m && m[0]) || y)); if (!m) return; im.innerHTML = ruby(m[1]) + (m[2] ? "<small> (AIが書いたよ)</small>" : ""); if (MOTT[w]) im.insertAdjacentHTML("beforeend", "<br>" + ruby(MOTT[w]) + "<small> (AIが書いたよ)</small>");
+  const kaku = () => { const m = imi0(w); if (tate(w)) j.innerHTML = tate(w); else put(j, furiW(w, (m && m[0]) || y)); if (!m) return; im.innerHTML = ruby(m[1]) + (m[2] ? "<small> (AIが書いたよ)</small>" : ""); if (MOTT[w]) im.insertAdjacentHTML("beforeend", "<br>" + ruby(MOTT[w]) + "<small> (AIが書いたよ)</small>");
     if (!b.children[1]){ b.append(bt("声《こえ》で聞《き》く", () => yomuI(w), "", KOE)); if (M[w]){ koix(KON).catch(() => {}); b.append(bt("声《こえ》をえらぶ", () => koeErabu(w), "koes")); } } if (AI && !MOTT[w] && !b.querySelector(".mt")) b.append(mt); };
   const mt = bt("もっと", async () => { mt.disabled = true; put(mt, "調《しら》べているよ……"); const r = await aiKiku("/imi", { kotoba:w, motto:true, imi:yomiNashi(imi1(w)) }); if (r.imi && r.wakaru !== false){ MOTT[w] = seiri(r.imi); mt.remove(); if (ima === w) kaku(); } else put(mt, r.dame || "これより先《さき》は、分《わ》からなかったよ"); }, "mt");
   b.append(kakij(w)); g.replaceChildren(j, im, b); g.hidden = false; kaku(); if (imi0(w)) return;
@@ -654,7 +666,7 @@ function kotae(w, y){                            // 前の「きいてみよう�
 function narabe(k, from = 0){                   // 1度に3つだけ、大きく出す
   const g = $("kou"); g.textContent = ""; $("sasoi").hidden = !!k.length; $("kt").hidden = true; if (k.length) ima = "";
   const aru = from ? 0 : k.filter(t => imi1(t)).length, su = aru ? Math.min(3, aru) : 3;      // 意味が分かる字を先に。めずらしい字は「ほかの字」の中
-  k.slice(from, from + su).forEach(t => { const c = el("div", { class:"c" + (t.length > 2 ? " na" : "") }), m = imi0(t), b = el("button", { type:"button", on:() => m ? hiraku(t) : kotae(t) }), s = el("strong"); s.innerHTML = m ? ruby(furiW(t, m[0])) : esc(t); b.append(s); if (m){ const e = el("em"); e.innerHTML = ruby(m[1]); b.append(e); }
+  k.slice(from, from + su).forEach(t => { const c = el("div", { class:"c" + (t.length > 2 ? " na" : "") }), m = imi0(t), b = el("button", { type:"button", on:() => m ? hiraku(t) : kotae(t) }), s = el("strong"); s.innerHTML = tate(t) || (m ? ruby(furiW(t, m[0])) : esc(t)); b.append(s); if (m){ const e = el("em"); e.innerHTML = ruby(m[1]); b.append(e); }
     c.append(b); if (m) c.append(el("button", { type:"button", class:"ko", h:KOE + "<span>" + ruby("意味《いみ》を聞《き》く") + "</span>", on:() => yomuI(t) })); c.append(el("button", { type:"button", class:"kj2", h:m ? PEN + "<span>" + ruby("書《か》き順《じゅん》を見《み》る") + "</span>" : "<span>" + ruby("意味《いみ》を見《み》る") + "</span>", on:() => m ? hiraku(t) : kotae(t) })); g.append(c); });
   if (k.length > su || from) g.append(bt("ほかの字《じ》", () => narabe(k, from + su >= k.length ? 0 : from + su)));
 }
@@ -791,7 +803,8 @@ function egaku(n = -1){
   if (s) s.forEach((d, i) => a("path", { class: n < 0 || i < n ? "" : i === n ? "ima" : "usui", d }));
   else a("text", { x:54.5, y:88, "text-anchor":"middle", "font-size":94 }).textContent = c;
   let h = moji.length > 1 ? esc(moji.join("")) + "<br>" : "";
-  if (y && n < 0) h += "<b>" + [...y[3].slice(0, 3).map(x => x.replace(".", "・")), ...y[2].slice(0, 3)].map(x => '<span style="display:inline-block;margin-right:.7em">' + esc(x) + "</span>").join("") + "</b><br>";
+  const tt = el("div", { h:"" }); tt.innerHTML = n < 0 ? tate(c) : ""; for (const [q, z] of [["on", "sobaon"], ["ku", "sobaku"]]){ const e = tt.querySelector("." + q); $(z).innerHTML = e ? "<span>" + e.innerHTML + "</span>" : ""; }
+  if (y && n < 0) h += "<b" + (tt.firstChild ? " class=\"yokoy\"" : "") + ">" + [...y[3].slice(0, 3).map(x => x.replace(".", "・")), ...y[2].slice(0, 3)].map(x => '<span style="display:inline-block;margin-right:.7em">' + esc(x) + "</span>").join("") + "</b><br>";
   if (s) h += (n >= 0 ? (n + 1) + ruby("画目《かくめ》 / ") : "") + ruby("全部《ぜんぶ》で") + s.length + ruby("画《かく》");
   $("yomi").innerHTML = h; $("mae").hidden = $("tsugi").hidden = moji.length < 2; $("mae").disabled = !ix; $("tsugi").disabled = ix === moji.length - 1;
   $("kaki").hidden = !s; $("ikkaku").hidden = !s || te1; $("tede").hidden = !s || !te1;
